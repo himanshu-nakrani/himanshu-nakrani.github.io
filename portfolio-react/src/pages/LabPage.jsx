@@ -185,6 +185,7 @@ function LabContent({ hash, requestedModule }) {
             exit={reduceMotion ? {} : { opacity: 0 }}
             transition={{ duration: 0.15 }}
             className="lab-module-panel"
+            style={{ minWidth: activeModule.type === 'retrieval' ? 0 : undefined }}
           >
             {activeModule.type === 'trace' && (
               <TraceReplay steps={activeModule.steps} />
