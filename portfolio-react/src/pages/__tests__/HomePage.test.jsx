@@ -17,10 +17,12 @@ function Layout({ initialMode }) {
 const heroCopy = {
   classic: {
     kicker: 'Generative AI Engineer · State Street',
+    statement: 'I build LLM systems.',
     intro: 'Production AI engineer at State Street Corporation',
   },
   instrument: {
     kicker: 'Production AI Systems · State Street',
+    statement: 'I build AI systems that can be inspected.',
     intro: 'Production LLM workflows, reasoning models, retrieval tools, and evaluation loops for real-world financial-data systems.',
   },
 }
@@ -49,9 +51,11 @@ it.each([
     })
 
     const kicker = container.querySelector('.hero-kicker')
+    const statement = container.querySelector('.hero-statement')
     const intro = container.querySelector('.hero-intro')
     const route = container.querySelector('.context-route')
     expect(kicker.textContent).toBe(heroCopy[initialMode].kicker)
+    expect(statement.textContent).toBe(heroCopy[initialMode].statement)
     expect(intro.textContent.replace(/\s+/g, ' ')).toContain(heroCopy[initialMode].intro)
 
     act(() => container.querySelector(`button[aria-label="${label}"]`).click())
@@ -60,6 +64,7 @@ it.each([
     expect(container.querySelector('.hero-intro')).toBe(intro)
     expect(container.querySelector('.context-route')).toBe(route)
     expect(kicker.textContent).toBe(heroCopy[nextMode].kicker)
+    expect(statement.textContent).toBe(heroCopy[nextMode].statement)
     expect(intro.textContent.replace(/\s+/g, ' ')).toContain(heroCopy[nextMode].intro)
     expect(route.classList.contains('is-fading')).toBe(false)
   } finally {
