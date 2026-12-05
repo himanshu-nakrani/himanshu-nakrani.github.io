@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { projects } from '../data/projects'
 import { skills } from '../data/skills'
+import { getProjectPath } from '../lib/projectLinks'
 import { RESUME_URL } from '../lib/site'
 
 /**
@@ -71,7 +72,7 @@ const STATIC_COMMAND_ITEMS = [
     icon: FolderGit2,
     keywords: `${p.title} ${p.tags?.join(' ') || ''} ${p.desc || ''}`.toLowerCase(),
     actionType: 'navigate',
-    actionValue: '/projects',
+    actionValue: getProjectPath(p.title),
   })),
   ...skills.slice(0, 4).map((cat) => ({
     id: `skill-${cat.label}`,
