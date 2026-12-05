@@ -163,6 +163,7 @@ export default function ProjectDeepDivePage() {
 function ProjectDeepDiveContent({ study }) {
   const reduceMotion = useReducedMotion()
   const [activeStage, setActiveStage] = useState(study.architecture?.[0]?.id || null)
+  const demoPath = study.demoModuleId && `/lab?module=${encodeURIComponent(study.demoModuleId)}`
 
   // Single page-level reveal — no per-block stagger
   const pageReveal = reduceMotion
@@ -477,10 +478,10 @@ function ProjectDeepDiveContent({ study }) {
       </div>
 
       {/* ── Lab CTA ──────────────────────────────────────── */}
-      {study.demoModuleId && (
+      {demoPath && (
         <div style={{ marginBottom: '2.5rem' }}>
           <Link
-            to="/lab"
+            to={demoPath}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -560,8 +561,8 @@ function ProjectDeepDiveContent({ study }) {
         <Link to="/projects" className="btn btn--ghost">
           <ArrowLeft size={15} aria-hidden="true" /> Back to projects
         </Link>
-        {study.demoModuleId && (
-          <Link to="/lab" className="btn btn--ghost">
+        {demoPath && (
+          <Link to={demoPath} className="btn btn--ghost">
             <FlaskConical size={15} aria-hidden="true" /> Open Lab
           </Link>
         )}
