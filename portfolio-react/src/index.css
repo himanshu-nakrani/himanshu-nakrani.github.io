@@ -5321,6 +5321,7 @@ button.signal-index__card[aria-selected='true'] {
 }
 
 .project-card {
+  scroll-margin-top: calc(var(--navbar-height) + 0.5rem);
   grid-column: span 4;
   position: relative;
   display: flex;
