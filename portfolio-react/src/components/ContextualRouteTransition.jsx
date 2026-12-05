@@ -17,10 +17,10 @@ const routeMeta = (pathname) => {
   return 'signal-field'
 }
 
-export default function ContextualRouteTransition({ context }) {
+export default function ContextualRouteTransition() {
   const live = useLocation()
   const display = useDisplayLocation()
-  const outlet = useOutlet(context)
+  const outlet = useOutlet()
   const reduceMotion = usePrefersReducedMotion()
   const pathname = display?.pathname ?? live.pathname
   const hash = display?.hash ?? live.hash

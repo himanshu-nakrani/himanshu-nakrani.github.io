@@ -1,10 +1,11 @@
-import { useOutletContext } from 'react-router-dom'
+import { useContext } from 'react'
 import HeroEnhanced from '../components/HeroEnhanced'
 import HomeBentoDashboard from '../components/HomeBentoDashboard'
 import SEO from '../components/SEO'
+import { DesignModeContext } from '../lib/designMode'
 
 export default function HomePage() {
-  const { designMode = 'classic' } = useOutletContext() || {}
+  const designMode = useContext(DesignModeContext)
 
   return (
     <>

@@ -1,0 +1,75 @@
+// @vitest-environment happy-dom
+
+import { MotionConfig } from 'framer-motion'
+import { act, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { expect, it, vi } from 'vitest'
+import MainLayout from '../../layouts/MainLayout'
+import HomePage from '../HomePage'
+
+function Layout({ initialMode }) {
+  const [designMode, setDesignMode] = useState(initialMode)
+
+  return <MainLayout isDark={false} designMode={designMode} setDesignMode={setDesignMode} />
+}
+
+const heroCopy = {
+  classic: {
+    kicker: 'Generative AI Engineer · State Street',
+    statement: 'I build LLM systems.',
+    intro: 'Production AI engineer at State Street Corporation',
+  },
+  instrument: {
+    kicker: 'Production AI Systems · State Street',
+    statement: 'I build AI systems that can be inspected.',
+    intro: 'Production LLM workflows, reasoning models, retrieval tools, and evaluation loops for real-world financial-data systems.',
+  },
+}
+
+it.each([
+  ['classic', 'instrument', 'Switch to Living Research Instrument'],
+  ['instrument', 'classic', 'Switch to classic design'],
+])('updates the mounted Home hero from %s to %s', async (initialMode, nextMode, label) => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+
+  try {
+    await act(async () => {
+      root.render(
+        <MotionConfig isStatic>
+          <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <Routes>
+              <Route element={<Layout initialMode={initialMode} />}>
+                <Route index element={<HomePage />} />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </MotionConfig>,
+      )
+    })
+
+    const kicker = container.querySelector('.hero-kicker')
+    const statement = container.querySelector('.hero-statement')
+    const intro = container.querySelector('.hero-intro')
+    const route = container.querySelector('.context-route')
+    expect(kicker.textContent).toBe(heroCopy[initialMode].kicker)
+    expect(statement.textContent).toBe(heroCopy[initialMode].statement)
+    expect(intro.textContent.replace(/\s+/g, ' ')).toContain(heroCopy[initialMode].intro)
+
+    act(() => container.querySelector(`button[aria-label="${label}"]`).click())
+
+    expect(container.querySelector('.hero-kicker')).toBe(kicker)
+    expect(container.querySelector('.hero-intro')).toBe(intro)
+    expect(container.querySelector('.context-route')).toBe(route)
+    expect(kicker.textContent).toBe(heroCopy[nextMode].kicker)
+    expect(statement.textContent).toBe(heroCopy[nextMode].statement)
+    expect(intro.textContent.replace(/\s+/g, ' ')).toContain(heroCopy[nextMode].intro)
+    expect(route.classList.contains('is-fading')).toBe(false)
+  } finally {
+    act(() => root.unmount())
+    container.remove()
+    vi.unstubAllGlobals()
+  }
+})
