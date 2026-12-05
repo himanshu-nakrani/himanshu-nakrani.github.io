@@ -5,6 +5,7 @@ import CountValue from './CountValue'
 import DataIcon from './DataIcon'
 import { projects } from '../data/projects'
 import { modelOpsSnapshots } from '../data/lab'
+import { getProjectPath } from '../lib/projectLinks'
 
 const featured = projects.find(project => project.title === 'Agent Forge')
 const selectedProjects = [
@@ -105,7 +106,7 @@ export default function HomeBentoDashboard() {
               <div className="home-bento-tags">
                 {project.tags.slice(0, 3).map(tag => <span key={tag}>{tag}</span>)}
               </div>
-              <CardLink to="/projects" label={`View ${project.title} in projects`}>View project</CardLink>
+              <CardLink to={getProjectPath(project.title)} label={`View ${project.title} in projects`}>View project</CardLink>
             </Reveal>
           ))}
 

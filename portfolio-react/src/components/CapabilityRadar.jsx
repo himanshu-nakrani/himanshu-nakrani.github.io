@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, ExternalLink } from 'lucide-react'
+import { getProjectPath } from '../lib/projectLinks'
 
 // Evidence map — capability → the work behind it. No proficiency scores;
 // every capability points to real, linkable projects or research.
@@ -11,7 +12,7 @@ const capabilities = [
     evidence: [
       { label: 'Alpha Copilot', to: '/projects/alpha-copilot' },
       { label: 'Agent Forge', to: '/projects/agent-forge' },
-      { label: 'WealthAI', to: '/projects' },
+      { label: 'WealthAI', to: getProjectPath('WealthAI') },
     ],
   },
   {
@@ -20,7 +21,7 @@ const capabilities = [
     evidence: [
       { label: 'Alpha Copilot', to: '/projects/alpha-copilot' },
       { label: 'Fund Prospectus RAG', to: '/projects/fund-prospectus-rag' },
-      { label: 'Sourceful', to: '/projects' },
+      { label: 'Sourceful', to: getProjectPath('Sourceful') },
     ],
   },
   {
@@ -46,8 +47,8 @@ const capabilities = [
     summary: 'No-code agent platforms and developer-facing UX.',
     evidence: [
       { label: 'Agent Forge', to: '/projects/agent-forge' },
-      { label: 'TensorDojo', to: '/projects' },
-      { label: 'Sourceful', to: '/projects' },
+      { label: 'TensorDojo', to: getProjectPath('TensorDojo') },
+      { label: 'Sourceful', to: getProjectPath('Sourceful') },
     ],
   },
   {
