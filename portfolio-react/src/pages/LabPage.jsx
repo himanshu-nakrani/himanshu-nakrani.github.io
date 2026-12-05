@@ -43,20 +43,21 @@ function relatedLabel(mod) {
 
 /* ─── Page ──────────────────────────────────────────────── */
 export default function LabPage() {
-  const { key, search } = useLocation()
+  const { hash, key, search } = useLocation()
   const requestedId = new URLSearchParams(search).get('module')
   const requestedModule = demoLabModules.find(module => module.id === requestedId)
-  return <LabContent key={key} requestedModule={requestedModule} />
+  return <LabContent key={key} hash={hash} requestedModule={requestedModule} />
 }
 
-function LabContent({ requestedModule }) {
+function LabContent({ hash, requestedModule }) {
   const reduceMotion = useReducedMotion()
   const [activeModuleId, setActiveModuleId] = useState(requestedModule?.id ?? demoLabModules[0]?.id)
   const modulesSection = useRef(null)
 
   useEffect(() => {
     if (requestedModule) modulesSection.current?.scrollIntoView()
-  }, [requestedModule])
+    else if (!hash) window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [hash, requestedModule])
 
   const activeModule = useMemo(
     () => demoLabModules.find(m => m.id === activeModuleId) || demoLabModules[0],
