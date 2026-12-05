@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import AmbientAtmosphere from '../components/AmbientAtmosphere'
@@ -11,17 +11,12 @@ import CmdKHint from '../components/CmdKHint'
 import ContextualRouteTransition from '../components/ContextualRouteTransition'
 import RouteLoadingBar from '../components/RouteLoadingBar'
 import { installLinkPrefetching, warmPrimaryRoutes } from '../lib/routePrefetch'
-import { useDisplayLocation } from '../lib/displayLocation'
-import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
 
 const CommandPalette = lazy(() => import('../components/CommandPalette'))
 
 
 export default function MainLayout({ isDark, setIsDark, designMode, setDesignMode }) {
   const location = useLocation()
-  const displayLocation = useDisplayLocation()
-  const pageReady = !displayLocation || displayLocation.pathname === location.pathname
-  const reduceMotion = usePrefersReducedMotion()
   const [commandPaletteLoaded, setCommandPaletteLoaded] = useState(false)
   const toggleTheme = useCallback(() => setIsDark(!isDark), [isDark, setIsDark])
   const outletContext = useMemo(() => ({ designMode }), [designMode])
@@ -43,32 +38,6 @@ export default function MainLayout({ isDark, setIsDark, designMode, setDesignMod
       document.removeEventListener('keydown', loadCommandPalette)
     }
   }, [commandPaletteLoaded])
-
-  useLayoutEffect(() => {
-    if (!pageReady) return undefined
-    const hash = location.hash
-    if (hash) {
-      const id = hash.replace('#', '')
-      const scrollToTarget = () => {
-        const el = document.getElementById(id)
-        if (!el) return
-        const navbarHeight = parseInt(
-          getComputedStyle(document.documentElement).getPropertyValue('--navbar-height') || '76',
-          10
-        )
-        const top = el.getBoundingClientRect().top + window.scrollY - navbarHeight - 8
-        window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' })
-      }
-      let raf2 = 0
-      const raf1 = requestAnimationFrame(() => {
-        raf2 = requestAnimationFrame(scrollToTarget)
-      })
-      return () => {
-        cancelAnimationFrame(raf1)
-        cancelAnimationFrame(raf2)
-      }
-    }
-  }, [location.hash, location.pathname, pageReady, reduceMotion])
 
   useEffect(() => installLinkPrefetching(document), [])
 
