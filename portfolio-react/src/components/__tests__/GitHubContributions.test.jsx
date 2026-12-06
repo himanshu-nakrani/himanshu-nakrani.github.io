@@ -11,7 +11,21 @@ import LiveContributionStream from '../LiveContributionStream'
 const snapshot = {
   defaultYear: 'last',
   availableYears: ['last'],
-  years: { last: { total: 3, contributions: [{ date: '2026-07-23', count: 3, level: 1 }] } },
+  years: {
+    last: {
+      total: 3,
+      contributions: [
+        { date: '2026-07-23', count: 3, level: 1 },
+        { date: '2026-07-24', count: 0, level: 0 },
+        { date: '2026-07-25', count: 0, level: 0 },
+        { date: '2026-07-26', count: 0, level: 0 },
+        { date: '2026-07-27', count: 0, level: 0 },
+        { date: '2026-07-28', count: 0, level: 0 },
+        { date: '2026-07-29', count: 0, level: 0 },
+        { date: '2026-07-30', count: 0, level: 0 },
+      ],
+    },
+  },
 }
 
 describe('GitHub contributions', () => {
@@ -55,6 +69,38 @@ describe('GitHub contributions', () => {
     expect(host.querySelector('[data-col][aria-label*="Jul 23"]')).not.toBeNull()
     expect(host.textContent).toContain('Updated through 2026-07-23')
   }
+
+  it('keeps one calendar day in the Tab order and exposes daily details with arrow keys', async () => {
+    render(Promise.resolve(new Response(null, { status: 503 })))
+    await act(async () => {})
+
+    const calendar = host.querySelector('[aria-label="GitHub daily contribution heatmap"]')
+    const tabStops = () => Array.from(calendar.querySelectorAll('[tabindex="0"]'))
+    expect(tabStops()).toHaveLength(1)
+    const firstDay = tabStops()[0]
+    expect(firstDay.getAttribute('aria-label')).toContain('3 contributions on Thu, Jul 23')
+    expect(firstDay.getAttribute('role')).not.toBe('button')
+    act(() => firstDay.focus())
+    expect(host.textContent).toContain('3 contributions · Thu, Jul 23')
+
+    function pressOnDay(key) {
+      act(() => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', {
+        key, bubbles: true, cancelable: true,
+      })))
+    }
+
+    pressOnDay('ArrowRight')
+    const nextWeek = document.activeElement
+    expect(nextWeek.getAttribute('aria-label')).toContain('0 contributions on Thu, Jul 30')
+    expect(host.textContent).toContain('0 contributions · Thu, Jul 30')
+    expect(tabStops()).toEqual([nextWeek])
+
+    pressOnDay('ArrowRight')
+    pressOnDay('ArrowDown')
+    expect(document.activeElement).toBe(nextWeek)
+    pressOnDay('ArrowUp')
+    expect(document.activeElement.getAttribute('aria-label')).toContain('Wed, Jul 29')
+  })
 
   it('puts the named contribution track in the keyboard tab order', async () => {
     render(Promise.resolve(new Response(null, { status: 503 })))
