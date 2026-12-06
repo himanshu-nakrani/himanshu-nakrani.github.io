@@ -42,7 +42,6 @@ const ResearchPage = lazy(routeImporters['/research'])
 const SkillsPage = lazy(routeImporters['/skills'])
 const StyleguidePage = lazy(() => import('./pages/StyleguidePage'))
 const OnePager = lazy(routeImporters['/minimal'])
-const ThreeDAdaptiveNavDemo = lazy(() => import('./components/ui/3d-adaptive-navigation-bar-demo'))
 const SpotlightCardDemo = lazy(() => import('./components/ui/spotlight-card-demo'))
 const ProjectDeepDivePage = lazy(routeImporters['/projects/:slug'])
 const ResearchDeepDivePage = lazy(routeImporters['/research/:slug'])
@@ -137,7 +136,6 @@ export default function App() {
       <BrowserRouter>
         <RouteSync onThemeSync={setIsDark} onDesignSync={setDesignMode} />
         <SmoothRoutes>
-          <Route path="/demo/3d-nav" element={<Standalone><ThreeDAdaptiveNavDemo /></Standalone>} />
           <Route path="/demo/spotlight-card" element={<Standalone><SpotlightCardDemo /></Standalone>} />
           <Route path="/styleguide" element={<Standalone><StyleguidePage /></Standalone>} />
           <Route path="/minimal" element={<Standalone><ResolvedPage routeKey="/minimal" /></Standalone>} />
