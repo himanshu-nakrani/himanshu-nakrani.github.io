@@ -6,7 +6,7 @@ import Pill3DNav from './ui/Pill3DNav'
 import { prefetchRoute } from '../lib/routePrefetch'
 import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
 
-import { NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 
 const navLinks = [
   { label: 'Projects', to: '/projects' },
@@ -228,9 +228,9 @@ export default function Navbar({ isDark, setIsDark, designMode, setDesignMode })
             </button>
             <DesignModeToggle designMode={designMode} setDesignMode={setDesignMode} compact />
             <ThemeToggle isDark={isDark} setIsDark={setIsDark} compact />
-            <NavLink
+            <Link
               to={contactItem.to}
-              onClick={(event) => handleNavClick({ ...contactItem, isContact: true }, event)}
+              onClick={(event) => handleNavClick(contactItem, event)}
               onPointerEnter={() => prefetchRoute(contactItem.to)}
               onFocus={() => prefetchRoute(contactItem.to)}
               className="glass-btn"
@@ -250,7 +250,7 @@ export default function Navbar({ isDark, setIsDark, designMode, setDesignMode })
               }}
             >
               <span style={{ position: 'relative', zIndex: 1 }}>Contact</span>
-            </NavLink>
+            </Link>
           </div>
 
           {/* Mobile: theme toggle + hamburger */}
@@ -307,9 +307,10 @@ export default function Navbar({ isDark, setIsDark, designMode, setDesignMode })
               >
                 {mobileNavItems.map((item) => {
                   const active = !item.isContact && isPageActive(item.label)
+                  const MenuLink = item.isContact ? Link : NavLink
                   return (
                     <li key={item.label}>
-                      <NavLink
+                      <MenuLink
                         to={item.to}
                         onClick={(event) => handleNavClick(item, event)}
                         onPointerEnter={() => prefetchRoute(item.to)}
@@ -340,7 +341,7 @@ export default function Navbar({ isDark, setIsDark, designMode, setDesignMode })
                         }}
                       >
                         {item.label}
-                      </NavLink>
+                      </MenuLink>
                     </li>
                   )
                 })}
