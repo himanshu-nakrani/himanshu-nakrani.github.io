@@ -1677,6 +1677,9 @@ body.op-active {
   border: 1px solid var(--color-border);
   background: color-mix(in srgb, var(--color-surface) 75%, transparent);
   padding: 1rem 1.1rem;
+}
+
+.op .heatmap__scroll {
   overflow-x: auto;
 }
 
@@ -1783,7 +1786,7 @@ body.op-active {
 }
 
 @media (max-width: 860px) {
-  .op .profiles-lower { grid-template-columns: 1fr; }
+  .op .profiles-lower { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 560px) {
