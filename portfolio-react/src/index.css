@@ -2446,9 +2446,10 @@ section[id] {
 }
 
 .signal-index__value {
+  --signal-index-value-size: clamp(1.45rem, 2vw, 2.05rem);
   color: var(--color-text);
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 2vw, 2.05rem);
+  font-size: var(--signal-index-value-size);
   font-weight: var(--font-weight-semibold);
   letter-spacing: -0.04em;
   line-height: 1;
@@ -2487,15 +2488,13 @@ button.signal-index__card[aria-selected='true'] {
   background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
 }
 
-@media (width < 768px) {
-  .signal-index--methodology > .signal-index__card {
-    container-type: inline-size;
-  }
+.signal-index--methodology > .signal-index__card {
+  container-type: inline-size;
+}
 
-  .signal-index--methodology .signal-index__value {
-    font-size: clamp(1rem, 15cqi, 1.45rem);
-    overflow-wrap: normal;
-  }
+.signal-index--methodology .signal-index__value {
+  font-size: clamp(1rem, 15cqi, var(--signal-index-value-size));
+  overflow-wrap: normal;
 }
 
 .record-stack,
@@ -3477,6 +3476,12 @@ button.signal-index__card[aria-selected='true'] {
 
   .profile-card__head {
     flex-direction: column;
+  }
+}
+
+@media (width < 320px) {
+  .signal-index--methodology {
+    grid-template-columns: 1fr;
   }
 }
 
