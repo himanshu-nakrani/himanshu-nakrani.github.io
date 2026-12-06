@@ -10,7 +10,7 @@ export default function Pill3DNav({ items, isActive, onItemClick }) {
         listStyle: 'none',
         display: 'flex',
         flex: 1,
-        justifyContent: 'center',
+        justifyContent: 'flex-start',
         alignItems: 'center',
         gap: 2,
         margin: 0,
@@ -20,11 +20,19 @@ export default function Pill3DNav({ items, isActive, onItemClick }) {
         position: 'relative',
       }}
     >
-      {items.map((item) => {
+      {items.map((item, index) => {
         const active = isActive(item.label)
         const isSecondary = item.isSecondary
         return (
-          <li key={item.label} style={{ flexShrink: 0, position: 'relative' }}>
+          <li
+            key={item.label}
+            style={{
+              flexShrink: 0,
+              position: 'relative',
+              marginInlineStart: index === 0 ? 'auto' : undefined,
+              marginInlineEnd: index === items.length - 1 ? 'auto' : undefined,
+            }}
+          >
             <NavLink
               to={item.to}
               onClick={(event) => onItemClick(item, event)}
