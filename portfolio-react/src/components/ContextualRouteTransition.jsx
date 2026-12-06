@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useOutlet } from 'react-router-dom'
 import { useDisplayRoute } from '../lib/displayLocation'
+import { restoreScrollPosition } from '../lib/restoreScrollPosition'
 import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
 
 const FADE_MS = 180
@@ -31,18 +32,10 @@ export default function ContextualRouteTransition() {
   outletRef.current = outlet
 
   useLayoutEffect(() => {
-    if (!('scrollRestoration' in window.history)) return undefined
-    const previous = window.history.scrollRestoration
-    window.history.scrollRestoration = 'manual'
-    return () => {
-      window.history.scrollRestoration = previous
-    }
-  }, [])
-
-  useLayoutEffect(() => {
     if (view.pathname !== pathname) return
-    if (scrollPosition || !hash) {
-      window.scrollTo({ top: 0, left: 0, ...scrollPosition, behavior: 'auto' })
+    if (scrollPosition) return restoreScrollPosition(scrollPosition)
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
       return
     }
 

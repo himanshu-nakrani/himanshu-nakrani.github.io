@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { DisplayLocationContext } from '../lib/displayLocation'
 import { prefetchRoute } from '../lib/routePrefetch'
@@ -11,6 +11,10 @@ function shellKey(pathname) {
   return 'site'
 }
 
+function scrollKey({ key, pathname, search, hash }) {
+  return key === 'default' ? pathname + search + hash : key
+}
+
 export default function SmoothRoutes({ children }) {
   const location = useLocation()
   const navigationType = useNavigationType()
@@ -19,12 +23,21 @@ export default function SmoothRoutes({ children }) {
   const displayLocation = display.location
   const [waiting, setWaiting] = useState(false)
 
+  useLayoutEffect(() => {
+    if (!('scrollRestoration' in window.history)) return undefined
+    const previous = window.history.scrollRestoration
+    window.history.scrollRestoration = 'manual'
+    return () => {
+      window.history.scrollRestoration = previous
+    }
+  }, [])
+
   useEffect(() => {
     const showLocation = () => {
-      positions.current.set(displayLocation.key, { top: window.scrollY, left: window.scrollX })
+      positions.current.set(scrollKey(displayLocation), { top: window.scrollY, left: window.scrollX })
       setDisplay({
         location,
-        scrollPosition: navigationType === 'POP' ? positions.current.get(location.key) : undefined,
+        scrollPosition: navigationType === 'POP' ? positions.current.get(scrollKey(location)) : undefined,
       })
     }
 

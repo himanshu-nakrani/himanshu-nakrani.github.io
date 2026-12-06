@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 
 import { applyTheme, getPreferredTheme, THEME_STORAGE_KEY } from '../lib/theme'
 import { SkipLink } from './components/SkipLink'
@@ -48,18 +48,6 @@ export default function OnePager() {
       return next
     })
   }
-
-  // Sections render client-side after the browser's native fragment jump,
-  // so replay any #hash once they exist. Fresh route entry scrolls to top.
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-    const { hash } = window.location
-    if (!hash) return undefined
-    const raf = requestAnimationFrame(() => {
-      document.getElementById(hash.slice(1))?.scrollIntoView()
-    })
-    return () => cancelAnimationFrame(raf)
-  }, [])
 
   return (
     <div className="op">

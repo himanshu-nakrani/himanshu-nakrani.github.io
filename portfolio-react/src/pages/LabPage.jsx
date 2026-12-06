@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { Link, useLocation } from 'react-router-dom'
 import { Activity, Bot, Search, Brain, ArrowRight } from 'lucide-react'
+import { useDisplayRoute } from '../lib/displayLocation'
 import SEO from '../components/SEO'
 import TraceReplay from '../components/TraceReplay'
 import AgentRunViewer from '../components/AgentRunViewer'
@@ -44,20 +45,22 @@ function relatedLabel(mod) {
 /* ─── Page ──────────────────────────────────────────────── */
 export default function LabPage() {
   const { hash, key, search } = useLocation()
+  const restoringScroll = Boolean(useDisplayRoute()?.scrollPosition)
   const requestedId = new URLSearchParams(search).get('module')
   const requestedModule = demoLabModules.find(module => module.id === requestedId)
-  return <LabContent key={key} hash={hash} requestedModule={requestedModule} />
+  return <LabContent key={key} hash={hash} requestedModule={requestedModule} restoringScroll={restoringScroll} />
 }
 
-function LabContent({ hash, requestedModule }) {
+function LabContent({ hash, requestedModule, restoringScroll }) {
   const reduceMotion = useReducedMotion()
   const [activeModuleId, setActiveModuleId] = useState(requestedModule?.id ?? demoLabModules[0]?.id)
   const modulesSection = useRef(null)
 
   useEffect(() => {
+    if (restoringScroll) return
     if (requestedModule) modulesSection.current?.scrollIntoView()
     else if (!hash) window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-  }, [hash, requestedModule])
+  }, [hash, requestedModule, restoringScroll])
 
   const activeModule = useMemo(
     () => demoLabModules.find(m => m.id === activeModuleId) || demoLabModules[0],

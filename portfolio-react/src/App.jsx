@@ -12,6 +12,8 @@ import {
 } from './lib/theme'
 import { setItem } from './lib/storage'
 import { getLoadedPage, routeImporters } from './lib/routePrefetch'
+import { useDisplayRoute } from './lib/displayLocation'
+import { restoreScrollPosition } from './lib/restoreScrollPosition'
 import MainLayout from './layouts/MainLayout'
 import RouteLoadingBar from './components/RouteLoadingBar'
 import SmoothRoutes from './components/SmoothRoutes'
@@ -66,8 +68,25 @@ function ResolvedPage({ routeKey }) {
   return createElement(LazyPage)
 }
 
+function StandaloneScroll({ children }) {
+  const { location: { hash, key }, scrollPosition } = useDisplayRoute()
+
+  useLayoutEffect(() => {
+    if (scrollPosition) return restoreScrollPosition(scrollPosition)
+    const target = hash && document.getElementById(hash.slice(1))
+    if (target) target.scrollIntoView()
+    else window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [hash, key, scrollPosition])
+
+  return children
+}
+
 function Standalone({ children }) {
-  return <Suspense fallback={<RouteLoadingBar />}>{children}</Suspense>
+  return (
+    <Suspense fallback={<RouteLoadingBar />}>
+      <StandaloneScroll>{children}</StandaloneScroll>
+    </Suspense>
+  )
 }
 
 export default function App() {
