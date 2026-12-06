@@ -165,7 +165,7 @@ export default function ExperiencePage() {
         title="Experience | Himanshu Nakrani"
         description="Career timeline covering LLM backends, RAG pipelines, Text-to-SQL systems, and agent tooling for financial workflows."
       />
-      <main className="mvp2-page editorial-page xp-page">
+      <div className="mvp2-page editorial-page xp-page">
         <header className="editorial-page-header">
           <p className="editorial-kicker">[ 01 ] · Experience</p>
           <h1 className="editorial-page-title">
@@ -213,7 +213,7 @@ export default function ExperiencePage() {
             {earlierRoles.map((item) => <EarlierRole key={`${item.company}-${item.period}`} item={item} />)}
           </aside>
         </div>
-      </main>
+      </div>
     </>
   )
 }

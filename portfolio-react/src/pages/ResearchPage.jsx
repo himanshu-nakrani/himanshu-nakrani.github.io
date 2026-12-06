@@ -84,7 +84,7 @@ export default function ResearchPage() {
         title="Research | Himanshu Nakrani"
         description="Research publications and model training work across Text-to-SQL, Graph-of-Thoughts, fine-tuning, and pretraining."
       />
-      <main className="mvp2-page editorial-page">
+      <div className="mvp2-page editorial-page">
         <header className="editorial-page-header">
           <p className="editorial-kicker">[ 01 ] · Research</p>
           <h1 className="editorial-page-title">
@@ -190,7 +190,7 @@ export default function ResearchPage() {
             Focused on practical structured-data systems.
           </p>
         </section>
-      </main>
+      </div>
     </>
   )
 }
