@@ -10,7 +10,7 @@ export default function Pill3DNav({ items, isActive, onItemClick }) {
         listStyle: 'none',
         display: 'flex',
         flex: 1,
-        justifyContent: 'center',
+        justifyContent: 'safe center',
         alignItems: 'center',
         gap: 2,
         margin: 0,
