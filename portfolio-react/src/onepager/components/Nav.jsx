@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'framer-motion'
 import { FileText, Menu, Moon, Sun, X } from 'lucide-react'
@@ -18,6 +18,7 @@ export default function Nav({ isDark, onThemeChange }) {
   const [scrolled, setScrolled] = useState(false)
   const [activeId, setActiveId] = useState('')
   const [menuOpen, setMenuOpen] = useState(false)
+  const menuToggleRef = useRef(null)
   const reduceMotion = useReducedMotion()
 
   useEffect(() => {
@@ -52,7 +53,9 @@ export default function Nav({ isDark, onThemeChange }) {
   useEffect(() => {
     if (!menuOpen) return undefined
     const onKeyDown = (event) => {
-      if (event.key === 'Escape') setMenuOpen(false)
+      if (event.key !== 'Escape') return
+      setMenuOpen(false)
+      menuToggleRef.current?.focus()
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
@@ -117,6 +120,7 @@ export default function Nav({ isDark, onThemeChange }) {
             <button
               type="button"
               className="nav__burger"
+              ref={menuToggleRef}
               onClick={() => setMenuOpen((open) => !open)}
               aria-expanded={menuOpen}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}

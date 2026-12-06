@@ -567,6 +567,8 @@ body.op-active {
   top: var(--navbar-height);
   left: 0;
   right: 0;
+  max-height: calc(100dvh - var(--navbar-height));
+  overflow-y: auto;
   z-index: 99;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-bg);
