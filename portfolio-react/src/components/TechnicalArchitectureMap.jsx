@@ -8,15 +8,15 @@ const variantLabels = {
   training: 'Training Architecture',
 }
 
-const mobileQuery = '(max-width: 640px)'
+const verticalLayoutQuery = '(max-width: 1180px)'
 
-function subscribeToMobileLayout(onChange) {
-  const media = window.matchMedia(mobileQuery)
+function subscribeToVerticalLayout(onChange) {
+  const media = window.matchMedia(verticalLayoutQuery)
   media.addEventListener('change', onChange)
   return () => media.removeEventListener('change', onChange)
 }
 
-const getMobileLayout = () => window.matchMedia(mobileQuery).matches
+const getVerticalLayout = () => window.matchMedia(verticalLayoutQuery).matches
 const getServerLayout = () => false
 
 export default function TechnicalArchitectureMap({
@@ -28,7 +28,7 @@ export default function TechnicalArchitectureMap({
   const reduceMotion = useReducedMotion()
   const [hoveredId, setHoveredId] = useState(null)
   const id = useId()
-  const isMobile = useSyncExternalStore(subscribeToMobileLayout, getMobileLayout, getServerLayout)
+  const isVertical = useSyncExternalStore(subscribeToVerticalLayout, getVerticalLayout, getServerLayout)
   const tabId = stageId => `${id}-tab-${stageId}`
   const panelId = stageId => `${id}-panel-${stageId}`
 
@@ -38,9 +38,9 @@ export default function TechnicalArchitectureMap({
     if (currentIdx === -1) return
 
     let next
-    if (e.key === (isMobile ? 'ArrowDown' : 'ArrowRight')) {
+    if (e.key === (isVertical ? 'ArrowDown' : 'ArrowRight')) {
       next = (currentIdx + 1) % tabs.length
-    } else if (e.key === (isMobile ? 'ArrowUp' : 'ArrowLeft')) {
+    } else if (e.key === (isVertical ? 'ArrowUp' : 'ArrowLeft')) {
       next = (currentIdx - 1 + tabs.length) % tabs.length
     } else if (e.key === 'Home') {
       next = 0
@@ -100,11 +100,11 @@ export default function TechnicalArchitectureMap({
         </span>
       </div>
 
-      {/* Desktop: horizontal row | Mobile: vertical stepper */}
+      {/* Wide layout: horizontal row | Compact layout: vertical stepper */}
       <div
         role="tablist"
         aria-label={`${variantLabels[variant] || 'Pipeline'} stages`}
-        aria-orientation={isMobile ? 'vertical' : 'horizontal'}
+        aria-orientation={isVertical ? 'vertical' : 'horizontal'}
         onKeyDown={handleKeyDown}
         style={{
           padding: '1.25rem',
@@ -112,10 +112,10 @@ export default function TechnicalArchitectureMap({
           WebkitOverflowScrolling: 'touch',
         }}
       >
-        <div className={isMobile ? 'tam-mobile' : 'tam-desktop'} style={{
+        <div className={isVertical ? 'tam-mobile' : 'tam-desktop'} style={{
           display: 'flex',
-          flexDirection: isMobile ? 'column' : 'row',
-          alignItems: isMobile ? undefined : 'center',
+          flexDirection: isVertical ? 'column' : 'row',
+          alignItems: isVertical ? undefined : 'center',
           gap: 0,
         }}>
           {stages.map((stage, i) => {
@@ -124,12 +124,12 @@ export default function TechnicalArchitectureMap({
             return (
               <div
                 key={stage.id}
-                style={isMobile
+                style={isVertical
                   ? { display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }
                   : { display: 'contents' }}
               >
                 {/* Vertical stepper indicator */}
-                {isMobile && (
+                {isVertical && (
                   <div
                     aria-hidden="true"
                     style={{
@@ -172,24 +172,24 @@ export default function TechnicalArchitectureMap({
                   animate={{
                     borderColor: isActive
                       ? 'var(--color-accent)'
-                      : !isMobile && isHovered
+                      : !isVertical && isHovered
                         ? 'var(--color-border-strong)'
                         : 'var(--color-border)',
                   }}
-                  transition={{ duration: isMobile || reduceMotion ? 0 : 0.15 }}
+                  transition={{ duration: isVertical || reduceMotion ? 0 : 0.15 }}
                   style={{
                     display: 'flex',
-                    flexDirection: isMobile ? 'row' : 'column',
+                    flexDirection: isVertical ? 'row' : 'column',
                     alignItems: 'center',
-                    gap: isMobile ? '0.5rem' : '0.25rem',
-                    padding: isMobile ? '8px 14px' : '10px 16px',
+                    gap: isVertical ? '0.5rem' : '0.25rem',
+                    padding: isVertical ? '8px 14px' : '10px 16px',
                     border: '1px solid var(--color-border)',
                     borderRadius: 10,
                     background: isActive
                       ? 'var(--color-accent-soft)'
                       : 'transparent',
                     cursor: 'pointer',
-                    ...(isMobile
+                    ...(isVertical
                       ? { width: '100%', textAlign: 'left', marginBottom: i < stages.length - 1 ? 4 : 0 }
                       : { minWidth: 100, flex: '0 0 auto', position: 'relative' }),
                   }}
@@ -200,7 +200,7 @@ export default function TechnicalArchitectureMap({
                       fontFamily: 'var(--font-mono)',
                       fontSize: '0.65rem',
                       color: isActive ? 'var(--color-accent)' : 'var(--color-text-subtle)',
-                      letterSpacing: isMobile ? undefined : '0.05em',
+                      letterSpacing: isVertical ? undefined : '0.05em',
                     }}
                   >
                     {String(i + 1).padStart(2, '0')}
@@ -211,7 +211,7 @@ export default function TechnicalArchitectureMap({
                       fontSize: 'var(--text-sm)',
                       fontWeight: isActive ? 600 : 500,
                       color: isActive ? 'var(--color-text)' : 'var(--color-text-muted)',
-                      ...(isMobile ? {} : { textAlign: 'center', lineHeight: 1.3, whiteSpace: 'nowrap' }),
+                      ...(isVertical ? {} : { textAlign: 'center', lineHeight: 1.3, whiteSpace: 'nowrap' }),
                     }}
                   >
                     {stage.label}
@@ -219,7 +219,7 @@ export default function TechnicalArchitectureMap({
                 </motion.button>
 
                 {/* Connector arrow between nodes */}
-                {!isMobile && i < stages.length - 1 && (
+                {!isVertical && i < stages.length - 1 && (
                   <div
                     aria-hidden="true"
                     style={{

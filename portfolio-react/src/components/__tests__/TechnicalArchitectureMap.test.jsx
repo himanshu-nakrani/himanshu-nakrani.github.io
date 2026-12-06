@@ -42,6 +42,20 @@ const layouts = [
   { layout: 'mobile', width: 390, orientation: 'vertical', forward: 'ArrowDown', back: 'ArrowUp', cross: 'ArrowRight' },
 ]
 
+it.each([641, 768, 1024, 1072])('uses the vertical stage list at %ipx', async width => {
+  window.happyDOM.setViewport({ width, height: 900 })
+  await act(async () => root.render(<Architecture />))
+  const list = container.querySelector('[role="tablist"]')
+  const tabs = tabsIn(list, 'mobile')
+  expect(list.getAttribute('aria-orientation')).toBe('vertical')
+  expect(tabs).toHaveLength(stages.length)
+
+  tabs[0].focus()
+  await act(async () => tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true })))
+  expect(document.activeElement).toBe(tabs[1])
+  expect(tabs[1].getAttribute('aria-selected')).toBe('true')
+})
+
 function tabsIn(list, layout) {
   return Array.from(list.querySelectorAll('[role="tab"]'))
     .filter(tab => !tab.closest(layout === 'mobile' ? '.tam-desktop' : '.tam-mobile'))
