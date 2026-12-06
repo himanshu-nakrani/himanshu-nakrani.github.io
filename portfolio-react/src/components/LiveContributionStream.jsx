@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import useSWR from "swr";
 import { motion, useReducedMotion } from "framer-motion";
+import useGitHubContributions from "../hooks/useGitHubContributions";
 const fetcher = (url) =>
   fetch(url).then((response) => {
     if (!response.ok) throw new Error("Activity unavailable");
@@ -39,7 +40,7 @@ function normalizeLeetCode(data) {
 }
 export default function LiveContributionStream() {
   const reduce = useReducedMotion();
-  const github = useSWR("/gh-contributions.json", fetcher);
+  const github = useGitHubContributions();
   const leetcode = useSWR("/leetcode-contributions.json", fetcher);
 
   // ⚡ Bolt: memoize events and compute max in a single pass to avoid O(N) array allocations
