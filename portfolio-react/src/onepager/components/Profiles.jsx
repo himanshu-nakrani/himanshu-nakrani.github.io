@@ -61,13 +61,15 @@ export default function Profiles() {
             </div>
             <div className="heatmap">
               <p className="panel__caption">Contribution heatmap</p>
-              <img
-                src={`${import.meta.env.BASE_URL}gh-contributions.svg`}
-                alt="GitHub contribution heatmap for himanshu-nakrani"
-                loading="lazy"
-                style={{ width: '100%', minWidth: 420, height: 'auto', display: 'block' }}
-                onError={(e) => { e.currentTarget.style.display = 'none' }}
-              />
+              <div className="heatmap__scroll" tabIndex={0} role="region" aria-label="GitHub contribution heatmap">
+                <img
+                  src={`${import.meta.env.BASE_URL}gh-contributions.svg`}
+                  alt="GitHub contribution heatmap for himanshu-nakrani"
+                  loading="lazy"
+                  style={{ width: '100%', minWidth: 420, height: 'auto', display: 'block' }}
+                  onError={(e) => { e.currentTarget.style.display = 'none' }}
+                />
+              </div>
             </div>
           </section>
         </Reveal>
