@@ -378,9 +378,10 @@ export default function CommandPalette({ toggleTheme, initiallyOpen = false }) {
                 aria-autocomplete="list"
                 aria-expanded={open}
                 aria-haspopup="listbox"
-                aria-activedescendant={selectedIndex >= 0 ? `cmd-item-${selectedIndex}` : undefined}
+                aria-activedescendant={renderedItems[selectedIndex] ? `cmd-item-${selectedIndex}` : undefined}
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   background: 'transparent',
                   border: 'none',
                   outline: 'none',
