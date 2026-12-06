@@ -518,6 +518,7 @@ export default function CommandPalette({ toggleTheme, initiallyOpen = false }) {
                             </span>
                             {routePath && (
                               <span style={{
+                                overflowWrap: 'anywhere',
                                 fontSize: '0.62rem',
                                 fontFamily: 'var(--font-mono)',
                                 color: 'var(--color-text-subtle)',
