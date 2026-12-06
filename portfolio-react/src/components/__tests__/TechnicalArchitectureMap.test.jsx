@@ -66,6 +66,42 @@ it.each(layouts)('moves focus and selection together with $layout navigation key
   expect(list.getAttribute('aria-orientation')).toBe(orientation)
 })
 
+it('preserves focus on the selected tab when resizing across the breakpoint', async () => {
+  window.happyDOM.setViewport({ width: 1440, height: 900 })
+  await act(async () => root.render(<Architecture />))
+  const list = container.querySelector('[role="tablist"]')
+  list.querySelector('[aria-selected="true"]').focus()
+  await act(async () => {
+    document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+  })
+  const selectedId = list.querySelector('[aria-selected="true"]').id
+  expect(document.activeElement.id).toBe(selectedId)
+
+  for (const { width, orientation } of [layouts[1], layouts[0]]) {
+    await act(async () => window.happyDOM.setViewport({ width, height: 900 }))
+    expect(list.getAttribute('aria-orientation')).toBe(orientation)
+    const selected = list.querySelector('[aria-selected="true"]')
+    expect(selected.id).toBe(selectedId)
+    expect(document.activeElement).toBe(selected)
+  }
+})
+
+it('does not take focus from outside the tablist when resizing', async () => {
+  window.happyDOM.setViewport({ width: 1440, height: 900 })
+  await act(async () => root.render(<><Architecture /><button>Outside</button></>))
+  const outside = container.querySelector('button:not([role])')
+  container.querySelector('[aria-selected="true"]').focus()
+  outside.focus()
+  await act(async () => window.happyDOM.setViewport({ width: 390, height: 900 }))
+  expect(container.querySelector('[role="tablist"]').getAttribute('aria-orientation')).toBe('vertical')
+  expect(document.activeElement).toBe(outside)
+
+  outside.blur()
+  await act(async () => window.happyDOM.setViewport({ width: 1440, height: 900 }))
+  expect(container.querySelector('[role="tablist"]').getAttribute('aria-orientation')).toBe('horizontal')
+  expect(document.activeElement).toBe(document.body)
+})
+
 it.each(layouts)('links every $layout tab and panel without sharing IDs between maps', async ({ layout, width }) => {
   window.happyDOM.setViewport({ width, height: 900 })
   await act(async () => root.render(<><Architecture /><Architecture /></>))

@@ -118,106 +118,20 @@ export default function TechnicalArchitectureMap({
           alignItems: isMobile ? undefined : 'center',
           gap: 0,
         }}>
-          {!isMobile ? stages.map((stage, i) => {
+          {stages.map((stage, i) => {
             const isActive = stage.id === activeStage
             const isHovered = stage.id === hoveredId
             return (
-              <div key={stage.id} style={{ display: 'contents' }}>
-                <motion.button
-                  {...tabProps(stage)}
-                  onMouseEnter={() => setHoveredId(stage.id)}
-                  onMouseLeave={() => setHoveredId(null)}
-                  animate={{
-                    borderColor: isActive
-                      ? 'var(--color-accent)'
-                      : isHovered
-                        ? 'var(--color-border-strong)'
-                        : 'var(--color-border)',
-                  }}
-                  transition={reduceMotion ? { duration: 0 } : { duration: 0.15 }}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: '0.25rem',
-                    padding: '10px 16px',
-                    border: '1px solid var(--color-border)',
-                    borderRadius: 10,
-                    background: isActive
-                      ? 'var(--color-accent-soft)'
-                      : 'transparent',
-                    cursor: 'pointer',
-                    minWidth: 100,
-                    flex: '0 0 auto',
-                    position: 'relative',
-                  }}
-                >
-                  {/* Step number */}
-                  <span
-                    style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.65rem',
-                      color: isActive ? 'var(--color-accent)' : 'var(--color-text-subtle)',
-                      letterSpacing: '0.05em',
-                    }}
-                  >
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  {/* Label */}
-                  <span
-                    style={{
-                      fontSize: 'var(--text-sm)',
-                      fontWeight: isActive ? 600 : 500,
-                      color: isActive ? 'var(--color-text)' : 'var(--color-text-muted)',
-                      textAlign: 'center',
-                      lineHeight: 1.3,
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {stage.label}
-                  </span>
-                </motion.button>
-
-                {/* Connector arrow between nodes */}
-                {i < stages.length - 1 && (
+              <div
+                key={stage.id}
+                style={isMobile
+                  ? { display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }
+                  : { display: 'contents' }}
+              >
+                {/* Vertical stepper indicator */}
+                {isMobile && (
                   <div
                     aria-hidden="true"
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      flexShrink: 0,
-                      width: 32,
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <svg width="28" height="16" viewBox="0 0 28 16">
-                      <line
-                        x1="0" y1="8" x2="20" y2="8"
-                        stroke="var(--color-border-strong)"
-                        strokeWidth="1"
-                      />
-                      <polygon
-                        points="18,4 26,8 18,12"
-                        fill="var(--color-border-strong)"
-                      />
-                    </svg>
-                  </div>
-                )}
-              </div>
-            )
-          }) : stages.map((stage, i) => {
-            const isActive = stage.id === activeStage
-            return (
-              <div key={stage.id}>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: '0.75rem',
-                  }}
-                >
-                  {/* Vertical stepper indicator */}
-                  <div
                     style={{
                       display: 'flex',
                       flexDirection: 'column',
@@ -249,43 +163,86 @@ export default function TechnicalArchitectureMap({
                       />
                     )}
                   </div>
+                )}
 
-                  <button
-                    {...tabProps(stage)}
+                <motion.button
+                  {...tabProps(stage)}
+                  onMouseEnter={() => setHoveredId(stage.id)}
+                  onMouseLeave={() => setHoveredId(null)}
+                  animate={{
+                    borderColor: isActive
+                      ? 'var(--color-accent)'
+                      : !isMobile && isHovered
+                        ? 'var(--color-border-strong)'
+                        : 'var(--color-border)',
+                  }}
+                  transition={{ duration: isMobile || reduceMotion ? 0 : 0.15 }}
+                  style={{
+                    display: 'flex',
+                    flexDirection: isMobile ? 'row' : 'column',
+                    alignItems: 'center',
+                    gap: isMobile ? '0.5rem' : '0.25rem',
+                    padding: isMobile ? '8px 14px' : '10px 16px',
+                    border: '1px solid var(--color-border)',
+                    borderRadius: 10,
+                    background: isActive
+                      ? 'var(--color-accent-soft)'
+                      : 'transparent',
+                    cursor: 'pointer',
+                    ...(isMobile
+                      ? { width: '100%', textAlign: 'left', marginBottom: i < stages.length - 1 ? 4 : 0 }
+                      : { minWidth: 100, flex: '0 0 auto', position: 'relative' }),
+                  }}
+                >
+                  {/* Step number */}
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.65rem',
+                      color: isActive ? 'var(--color-accent)' : 'var(--color-text-subtle)',
+                      letterSpacing: isMobile ? undefined : '0.05em',
+                    }}
+                  >
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  {/* Label */}
+                  <span
+                    style={{
+                      fontSize: 'var(--text-sm)',
+                      fontWeight: isActive ? 600 : 500,
+                      color: isActive ? 'var(--color-text)' : 'var(--color-text-muted)',
+                      ...(isMobile ? {} : { textAlign: 'center', lineHeight: 1.3, whiteSpace: 'nowrap' }),
+                    }}
+                  >
+                    {stage.label}
+                  </span>
+                </motion.button>
+
+                {/* Connector arrow between nodes */}
+                {!isMobile && i < stages.length - 1 && (
+                  <div
+                    aria-hidden="true"
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '0.5rem',
-                      padding: '8px 14px',
-                      border: isActive ? '1px solid var(--color-accent)' : '1px solid var(--color-border)',
-                      borderRadius: 10,
-                      background: isActive ? 'var(--color-accent-soft)' : 'transparent',
-                      cursor: 'pointer',
-                      width: '100%',
-                      textAlign: 'left',
-                      marginBottom: i < stages.length - 1 ? 4 : 0,
+                      flexShrink: 0,
+                      width: 32,
+                      justifyContent: 'center',
                     }}
                   >
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '0.65rem',
-                        color: isActive ? 'var(--color-accent)' : 'var(--color-text-subtle)',
-                      }}
-                    >
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 'var(--text-sm)',
-                        fontWeight: isActive ? 600 : 500,
-                        color: isActive ? 'var(--color-text)' : 'var(--color-text-muted)',
-                      }}
-                    >
-                      {stage.label}
-                    </span>
-                  </button>
-                </div>
+                    <svg width="28" height="16" viewBox="0 0 28 16">
+                      <line
+                        x1="0" y1="8" x2="20" y2="8"
+                        stroke="var(--color-border-strong)"
+                        strokeWidth="1"
+                      />
+                      <polygon
+                        points="18,4 26,8 18,12"
+                        fill="var(--color-border-strong)"
+                      />
+                    </svg>
+                  </div>
+                )}
               </div>
             )
           })}
