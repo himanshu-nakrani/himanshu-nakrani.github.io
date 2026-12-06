@@ -301,10 +301,6 @@ function ProjectsListing({ target }) {
   const [selected, setSelected] = useState(null)
   const searchInputRef = useRef(null)
 
-  useEffect(() => {
-    if (target) document.getElementById(target.anchor)?.scrollIntoView()
-  }, [target])
-
   const filteredProjects = useMemo(() => {
     // ⚡ Bolt: Hoist toLowerCase() outside the filter loop to avoid O(n) redundant string allocations
     const q = query.toLowerCase()
