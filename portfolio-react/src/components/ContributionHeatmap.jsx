@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useCallback, memo } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useCallback, memo } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   buildHeatmapView,
@@ -9,6 +9,12 @@ import {
 
 const WEEKDAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 const VISIBLE_WEEKDAY_ROWS = new Set([1, 3, 5])
+const ARROW_OFFSETS = new Map([
+  ['ArrowLeft', [-1, 0]],
+  ['ArrowRight', [1, 0]],
+  ['ArrowUp', [0, -1]],
+  ['ArrowDown', [0, 1]],
+])
 
 const CELL = 11
 const GAP = 3
@@ -39,7 +45,11 @@ export default function ContributionHeatmap({
   const [rawData, setRawData] = useState(null)
   const [error, setError] = useState(false)
   const [hover, setHover] = useState(null)
+  const [activeCell, setActiveCell] = useState(null)
+  const [hasFocus, setHasFocus] = useState(false)
   const [selectedYear, setSelectedYear] = useState(null)
+  const instructionsId = useId()
+  const scrollportRef = useRef(null)
   const reduceMotion = useReducedMotion()
   const LEVEL_BG = levelBackgrounds()
 
@@ -88,22 +98,36 @@ export default function ContributionHeatmap({
 
   const handleMouseOut = useCallback(() => setHover(null), [])
 
-  const handleFocus = useCallback((e) => {
-    const cellEl = e.target.closest('[data-col]')
-    if (cellEl) {
-      const col = parseInt(cellEl.getAttribute('data-col'), 10)
-      const row = parseInt(cellEl.getAttribute('data-row'), 10)
-      if (!isNaN(col) && !isNaN(row) && view?.cols[col]?.[row]) {
-        setHover({ col, row, day: view.cols[col][row] })
-      }
-    }
-  }, [view])
+  function handleFocus(e) {
+    const { col, row } = e.target.dataset
+    if (col === undefined) return
+    setActiveCell({ col: Number(col), row: Number(row) })
+    setHasFocus(true)
+    setHover(null)
+  }
 
-  const handleBlur = useCallback(() => setHover(null), [])
+  function handleKeyDown(e) {
+    const offset = ARROW_OFFSETS.get(e.key)
+    const { col, row } = e.target.dataset
+    if (!offset || col === undefined || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+
+    e.preventDefault()
+    const nextCol = Number(col) + offset[0]
+    const nextRow = Number(row) + offset[1]
+    e.currentTarget.querySelector(`[data-col="${nextCol}"][data-row="${nextRow}"]`)?.focus()
+  }
 
   if (error || (payload && !view)) return null
 
   const gridW = view ? view.cols.length * (CELL + GAP) - GAP : 0
+  const rowStyle = view && {
+    display: 'grid',
+    gridTemplateColumns: `repeat(${view.cols.length}, ${CELL}px)`,
+    columnGap: GAP,
+  }
+  const activeDay = view?.cols[activeCell?.col]?.[activeCell?.row]
+  const tabCell = activeDay ? activeCell : { col: 0, row: view?.cols[0].findIndex(Boolean) }
+  const tooltip = hover ?? (hasFocus && activeDay ? { ...activeCell, day: activeDay } : null)
   const href = profileHref || '#'
   const unit = (count) => (count === 1 ? unitSingular : unitPlural)
 
@@ -145,6 +169,7 @@ export default function ContributionHeatmap({
                 value={activeYear || ''}
                 onChange={(event) => {
                   setSelectedYear(event.target.value)
+                  setActiveCell(null)
                   setHover(null)
                 }}
                 aria-label="Select activity year"
@@ -197,7 +222,8 @@ export default function ContributionHeatmap({
       )}
 
       {view && (
-        <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', paddingBottom: 4 }}>
+        <div ref={scrollportRef} style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', paddingBottom: 4 }}>
+          <span id={instructionsId} className="sr-only">Use the arrow keys to explore daily activity.</span>
           <div style={{
             display: 'inline-grid',
             gridTemplateColumns: `28px ${gridW}px`,
@@ -246,71 +272,53 @@ export default function ContributionHeatmap({
             </div>
 
             <div
-              role="figure"
+              role="grid"
               aria-label={ariaLabel}
+              aria-describedby={instructionsId}
+              aria-readonly="true"
               onMouseOver={handleMouseOver}
               onMouseOut={handleMouseOut}
               onFocus={handleFocus}
-              onBlur={handleBlur}
+              onBlur={() => setHasFocus(false)}
+              onKeyDown={handleKeyDown}
               style={{
                 display: 'grid',
-                gridTemplateColumns: `repeat(${view.cols.length}, ${CELL}px)`,
                 gridTemplateRows: `repeat(7, ${CELL}px)`,
-                gridAutoFlow: 'column',
-                gap: GAP,
+                rowGap: GAP,
               }}
             >
-              {view.cols.flatMap((week, ci) =>
-                week.map((cell, ri) => {
-                  if (!cell) {
-                    return <div key={`${ci}-${ri}`} style={{ width: CELL, height: CELL }} />
-                  }
-                  const level = cell.level ?? 0
-                  const isHover = hover && hover.col === ci && hover.row === ri
-                  return (
-                    <HeatmapCell
-                      key={`${ci}-${ri}`}
-                      ci={ci}
-                      ri={ri}
-                      cell={cell}
-                      levelBg={LEVEL_BG[level]}
-                      isHover={isHover}
-                      isLatest={ci === view.cols.length - 1 && level > 0}
-                      reduceMotion={reduceMotion}
-                      unitLabel={unit(cell.count)}
-                    />
-                  )
-                }),
-              )}
+              {WEEKDAYS.map((weekday, ri) => (
+                <div key={weekday} role="row" style={rowStyle}>
+                  {view.cols.map((week, ci) => {
+                    const cell = week[ri]
+                    if (!cell) return <div key={ci} role="gridcell" />
+                    const level = cell.level ?? 0
+                    return (
+                      <HeatmapCell
+                        key={ci}
+                        ci={ci}
+                        ri={ri}
+                        cell={cell}
+                        levelBg={LEVEL_BG[level]}
+                        tabIndex={tabCell.col === ci && tabCell.row === ri ? 0 : -1}
+                        isHighlighted={(tooltip?.col === ci && tooltip.row === ri)
+                          || (hasFocus && activeCell?.col === ci && activeCell.row === ri)}
+                        isLatest={ci === view.cols.length - 1 && level > 0}
+                        reduceMotion={reduceMotion}
+                        unitLabel={unit(cell.count)}
+                      />
+                    )
+                  })}
+                </div>
+              ))}
             </div>
 
-            {hover && (
-              <div
-                style={{
-                  position: 'absolute',
-                  pointerEvents: 'none',
-                  left: 28 + 8 + hover.col * (CELL + GAP) + CELL / 2,
-                  top: 14 + 4 + hover.row * (CELL + GAP) - 8,
-                  transform: 'translate(-50%, -100%)',
-                  background: 'var(--color-bg, #0e0e1a)',
-                  border: '1px solid var(--border, var(--color-border))',
-                  borderRadius: 6,
-                  padding: '6px 9px',
-                  fontSize: '0.72rem',
-                  whiteSpace: 'nowrap',
-                  color: 'var(--text, var(--color-text))',
-                  zIndex: 5,
-                  boxShadow: '0 4px 18px rgba(0,0,0,0.35)',
-                }}
-              >
-                <strong style={{ color: 'var(--heatmap-accent, var(--color-accent))', fontFamily: 'var(--font-mono)' }}>
-                  {hover.day.count}
-                </strong>{' '}
-                {unit(hover.day.count)}
-                <span style={{ color: 'var(--text2, var(--color-text-muted))' }}>
-                  {' '}· {hover.day.formattedDate}
-                </span>
-              </div>
+            {tooltip && (
+              <HeatmapTooltip
+                {...tooltip}
+                scrollportRef={scrollportRef}
+                unitLabel={unit(tooltip.day.count)}
+              />
             )}
           </div>
         </div>
@@ -366,6 +374,71 @@ export default function ContributionHeatmap({
   )
 }
 
+function HeatmapTooltip({ col, row, day, scrollportRef, unitLabel }) {
+  const tooltipRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const scrollport = scrollportRef.current
+    const tooltip = tooltipRef.current
+    const cell = scrollport.querySelector(`[data-col="${col}"][data-row="${row}"]`)
+    if (!cell) return
+
+    function positionTooltip() {
+      tooltip.style.maxWidth = `${scrollport.clientWidth}px`
+      const bounds = scrollport.getBoundingClientRect()
+      const anchor = cell.getBoundingClientRect()
+      const { width, height } = tooltip.getBoundingClientRect()
+      const gap = 8
+      const centered = anchor.left - bounds.left + (anchor.width - width) / 2
+      const above = anchor.top - bounds.top - height - gap
+      const below = anchor.bottom - bounds.top + gap
+      const left = Math.max(0, Math.min(centered, scrollport.clientWidth - width))
+      const top = Math.max(0, Math.min(above >= 0 ? above : below, scrollport.clientHeight - height))
+      tooltip.style.left = `${scrollport.scrollLeft + left}px`
+      tooltip.style.top = `${top}px`
+    }
+
+    positionTooltip()
+    scrollport.addEventListener('scroll', positionTooltip, { passive: true })
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(positionTooltip) : null
+    observer?.observe(scrollport)
+    observer?.observe(tooltip)
+    return () => {
+      scrollport.removeEventListener('scroll', positionTooltip)
+      observer?.disconnect()
+    }
+  }, [col, row, scrollportRef])
+
+  return (
+    <div
+      ref={tooltipRef}
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        pointerEvents: 'none',
+        width: 'max-content',
+        overflowWrap: 'anywhere',
+        background: 'var(--color-bg, #0e0e1a)',
+        border: '1px solid var(--border, var(--color-border))',
+        borderRadius: 6,
+        padding: '6px 9px',
+        fontSize: '0.72rem',
+        color: 'var(--text, var(--color-text))',
+        zIndex: 5,
+        boxShadow: '0 4px 18px rgba(0,0,0,0.35)',
+      }}
+    >
+      <strong style={{ color: 'var(--heatmap-accent, var(--color-accent))', fontFamily: 'var(--font-mono)' }}>
+        {day.count}
+      </strong>{' '}
+      {unitLabel}
+      <span style={{ color: 'var(--text2, var(--color-text-muted))' }}>
+        {' '}· {day.formattedDate}
+      </span>
+    </div>
+  )
+}
+
 function Stat({ label, value }) {
   return (
     <span style={{ display: 'inline-flex', alignItems: 'baseline', gap: 4 }}>
@@ -375,11 +448,11 @@ function Stat({ label, value }) {
   )
 }
 
-const HeatmapCell = memo(function HeatmapCell({ ci, ri, cell, levelBg, isHover, isLatest, reduceMotion, unitLabel }) {
+const HeatmapCell = memo(function HeatmapCell({ ci, ri, cell, levelBg, tabIndex, isHighlighted, isLatest, reduceMotion, unitLabel }) {
   return (
     <motion.div
-      tabIndex={0}
-      role="button"
+      tabIndex={tabIndex}
+      role="gridcell"
       aria-label={`${cell.count} ${unitLabel} on ${cell.formattedDate}`}
       className={isLatest && !reduceMotion ? 'heatmap-cell--latest' : undefined}
       data-col={ci}
@@ -393,10 +466,10 @@ const HeatmapCell = memo(function HeatmapCell({ ci, ri, cell, levelBg, isHover, 
         borderRadius: RADIUS,
         background: levelBg,
         outline: 'none',
-        border: isHover
+        border: isHighlighted
           ? '1px solid var(--heatmap-accent, var(--color-accent))'
           : '1px solid transparent',
-        boxShadow: isHover
+        boxShadow: isHighlighted
           ? '0 0 0 2px color-mix(in srgb, var(--heatmap-accent, var(--color-accent)) 35%, transparent)'
           : 'none',
         cursor: 'pointer',
