@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { projects } from '../data/projects'
 import { skills } from '../data/skills'
+import { shouldHandleCommandPaletteShortcut } from '../lib/commandPaletteShortcut'
 import { getProjectPath } from '../lib/projectLinks'
 import { RESUME_URL } from '../lib/site'
 
@@ -201,8 +202,7 @@ export default function CommandPalette({ toggleTheme, initiallyOpen = false }) {
   // Keyboard shortcut to open
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
+      if (shouldHandleCommandPaletteShortcut(e)) {
         setOpen((prev) => !prev)
       }
     }

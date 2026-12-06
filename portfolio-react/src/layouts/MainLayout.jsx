@@ -10,6 +10,7 @@ import ScrollProgressRail from '../components/ScrollProgressRail'
 import CmdKHint from '../components/CmdKHint'
 import ContextualRouteTransition from '../components/ContextualRouteTransition'
 import RouteLoadingBar from '../components/RouteLoadingBar'
+import { shouldHandleCommandPaletteShortcut } from '../lib/commandPaletteShortcut'
 import { DesignModeContext } from '../lib/designMode'
 import { installLinkPrefetching, warmPrimaryRoutes } from '../lib/routePrefetch'
 
@@ -24,10 +25,7 @@ export default function MainLayout({ isDark, setIsDark, designMode, setDesignMod
   useEffect(() => {
     if (commandPaletteLoaded) return undefined
     const loadCommandPalette = (event) => {
-      if (event.type === 'keydown') {
-        if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'k') return
-        event.preventDefault()
-      }
+      if (event.type === 'keydown' && !shouldHandleCommandPaletteShortcut(event)) return
       setCommandPaletteLoaded(true)
     }
 
