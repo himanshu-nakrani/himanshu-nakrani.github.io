@@ -165,7 +165,7 @@ function ModelPanel({ model }) {
             letterSpacing: '0.06em',
             textTransform: 'uppercase',
             fontFamily: 'var(--font-mono)',
-            color: 'var(--color-text-subtle)',
+            color: 'var(--color-text-muted)',
             marginBottom: '0.5rem',
           }}
         >
@@ -194,7 +194,7 @@ function ModelPanel({ model }) {
               letterSpacing: '0.06em',
               textTransform: 'uppercase',
               fontFamily: 'var(--font-mono)',
-              color: 'var(--color-text-subtle)',
+              color: 'var(--color-text-muted)',
               marginBottom: '0.35rem',
             }}
           >
