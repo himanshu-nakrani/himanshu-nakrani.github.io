@@ -54,10 +54,11 @@ export default function SEO({
     if (noindex) {
       upsertMeta('robots', 'noindex', 'name')
       removeHeadElement('link[rel="canonical"]')
-    } else {
-      removeHeadElement('meta[name="robots"]')
-      upsertCanonical(url)
+      return () => removeHeadElement('meta[name="robots"]')
     }
+
+    upsertCanonical(url)
+    return undefined
   }, [title, description, absoluteImage, url, type, noindex])
 
   return null

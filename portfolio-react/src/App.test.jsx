@@ -90,3 +90,17 @@ it('replaces the previous page title when navigating in-app to a 404 and restore
   expect(robotsContent()).toBeUndefined()
   expect(canonicalHref()).toBe('https://www.himanshunakrani.me/projects')
 })
+
+it('clears the 404 title and noindex when leaving for the standalone one-pager', async () => {
+  const main = await renderPath('/scout-missing-page')
+  await vi.waitFor(() => expect(main.querySelector('h1')?.textContent).toBe('Page not found'))
+  expect(robotsContent()).toBe('noindex')
+
+  await navigate('/minimal')
+  await vi.waitFor(() => {
+    expect(container.querySelector('#op-main-content')).not.toBeNull()
+    expect(robotsContent()).toBeUndefined()
+  })
+  expect(document.title).toBe('Himanshu Nakrani - AI Software Developer')
+  expect(canonicalHref()).toBe('https://www.himanshunakrani.me/minimal')
+})
