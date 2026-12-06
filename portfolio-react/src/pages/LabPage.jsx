@@ -79,7 +79,7 @@ function LabContent({ hash, requestedModule }) {
     : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 } }
 
   return (
-    <main className="mvp2-page editorial-page">
+    <div className="mvp2-page editorial-page">
       <SEO
         title="Demo Lab — Interactive AI System Walkthroughs | Himanshu Nakrani"
         description="Interactive, deterministic walkthroughs of production AI systems and model research."
@@ -325,6 +325,6 @@ function LabContent({ hash, requestedModule }) {
         </aside>
       </motion.div>
       </section>
-    </main>
+    </div>
   )
 }

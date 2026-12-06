@@ -100,7 +100,7 @@ export default function SkillsPage() {
         title="Skills | Himanshu Nakrani"
         description="AI engineering, backend, cloud, data, and frontend skill matrix for production LLM systems."
       />
-      <main className="mvp2-page editorial-page">
+      <div className="mvp2-page editorial-page">
         <header className="editorial-page-header">
           <p className="editorial-kicker">[ 01 ] · Tech Stack</p>
           <h1 className="editorial-page-title">
@@ -179,7 +179,7 @@ export default function SkillsPage() {
             })}
           </div>
         </section>
-      </main>
+      </div>
     </>
   )
 }

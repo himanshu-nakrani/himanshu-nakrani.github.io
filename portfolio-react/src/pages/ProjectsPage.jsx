@@ -331,7 +331,7 @@ function ProjectsListing({ target }) {
         title="Projects | Himanshu Nakrani"
         description="Explore production AI projects including Text-to-SQL, RAG systems, no-code agents, and ML forecasting work."
       />
-      <main className="mvp2-page editorial-page">
+      <div className="mvp2-page editorial-page">
         <header className="editorial-page-header">
           <p className="editorial-kicker">[ 01 ] · Portfolio</p>
           <h1 className="editorial-page-title">
@@ -451,7 +451,7 @@ function ProjectsListing({ target }) {
             </div>
           )}
         </section>
-      </main>
+      </div>
       <ProjectModal project={selected} onClose={() => setSelected(null)} />
     </>
   )
