@@ -80,7 +80,7 @@ export default function HomeBentoDashboard() {
                 </div>
               ))}
             </div>
-            <CardLink to="/projects/agent-forge" label="Read the Agent Forge case study">Read case study</CardLink>
+            <CardLink to="/projects/agent-forge" label="Read case study: Agent Forge">Read case study</CardLink>
           </Reveal>
 
           <Reveal className="home-bento-card home-bento-card--outcomes" delay={0.05}>
@@ -106,7 +106,7 @@ export default function HomeBentoDashboard() {
               <div className="home-bento-tags">
                 {project.tags.slice(0, 3).map(tag => <span key={tag}>{tag}</span>)}
               </div>
-              <CardLink to={getProjectPath(project.title)} label={`View ${project.title} in projects`}>View project</CardLink>
+              <CardLink to={getProjectPath(project.title)} label={`View project: ${project.title}`}>View project</CardLink>
             </Reveal>
           ))}
 
@@ -132,7 +132,7 @@ export default function HomeBentoDashboard() {
                 <div key={step} className={index === 3 ? 'is-current' : ''}><span />{step}</div>
               ))}
             </div>
-            <CardLink to="/experience" label="View full work experience">Full experience</CardLink>
+            <CardLink to="/experience">Full experience</CardLink>
           </Reveal>
 
           <Reveal id="contact" className="home-bento-card home-bento-card--contact" delay={0.24} style={{ scrollMarginTop: 'calc(var(--navbar-height, 76px) + 16px)' }}>

@@ -167,7 +167,6 @@ export default function HeroEnhanced({ designMode = 'classic' }) {
       <motion.a
         href="#highlights"
         className="hero-scroll-cue"
-        aria-label="Scroll to featured highlights"
         initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.9, duration: 0.5 }}
