@@ -40,8 +40,8 @@ export const skills = [
 export const certifications = [
   {
     icon: 'Cloud',
-    title: 'AWS Certified Generative AI Developer – Professional',
-    href: 'https://www.credly.com/badges/3a733df7-7356-4036-ad66-2a55540b91ed/linked_in',
+    title: 'AWS Certified Generative AI Developer - Professional',
+    href: 'https://www.credly.com/badges/3a733df7-7356-4036-ad66-2a55540b91ed/linked_in_profile',
   },
   {
     icon: 'Cloud',

@@ -1,0 +1,93 @@
+// @vitest-environment happy-dom
+
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { MotionGlobalConfig } from 'framer-motion'
+import { SWRConfig } from 'swr'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import GitHubContributionHeatmap from '../GitHubContributionHeatmap'
+import LiveContributionStream from '../LiveContributionStream'
+
+const snapshot = {
+  defaultYear: 'last',
+  availableYears: ['last'],
+  years: { last: { total: 3, contributions: [{ date: '2026-07-23', count: 3, level: 1 }] } },
+}
+
+describe('GitHub contributions', () => {
+  let host
+  let root
+
+  beforeEach(() => {
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-06T12:00:00Z'))
+    MotionGlobalConfig.skipAnimations = true
+    host = document.body.appendChild(document.createElement('div'))
+    root = createRoot(host)
+  })
+
+  afterEach(() => {
+    act(() => root.unmount())
+    host.remove()
+    MotionGlobalConfig.skipAnimations = false
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  function render(liveResponse) {
+    const fetch = vi.fn((url) => {
+      if (url === '/gh-contributions.json') return Promise.resolve(Response.json(snapshot))
+      if (url === '/leetcode-contributions.json') return Promise.resolve(Response.json([]))
+      return liveResponse
+    })
+    vi.stubGlobal('fetch', fetch)
+    act(() => root.render(
+      <SWRConfig value={{ provider: () => new Map() }}>
+        <GitHubContributionHeatmap />
+        <LiveContributionStream />
+      </SWRConfig>,
+    ))
+    return fetch
+  }
+
+  function expectSnapshot() {
+    expect(host.querySelector('[data-col][aria-label*="Jul 23"]')).not.toBeNull()
+    expect(host.textContent).toContain('Updated through 2026-07-23')
+  }
+
+  it('shows the snapshot first, then shares one live refresh between the heatmap and stream', async () => {
+    const live = Promise.withResolvers()
+    const fetch = render(live.promise)
+    await act(async () => {})
+    expectSnapshot()
+
+    await act(async () => {
+      live.resolve(Response.json({
+        contributions: [
+          { date: '2026-12-31', count: 0, level: 0 },
+          { date: '2026-12-06', count: 5, level: 1 },
+          { date: '2025-12-06', count: 7, level: 2 },
+        ],
+      }))
+    })
+
+    expect(host.querySelector('[data-col][aria-label*="Dec 6, 2026"]')).not.toBeNull()
+    expect(host.querySelector('[data-col][aria-label*="Dec 31"]')).toBeNull()
+    expect(host.querySelector('[data-col][aria-label*="Dec 6, 2025"]')).toBeNull()
+    expect(host.textContent).toContain('Updated through 2026-12-06')
+    expect(Array.from(host.querySelectorAll('select option'), (option) => option.value))
+      .toEqual(['last', '2026', '2025'])
+    expect(fetch.mock.calls.filter(([url]) => url.startsWith('https://github-contributions-api.jogruber.de/')))
+      .toHaveLength(1)
+  })
+
+  it('keeps the snapshot for both views when the live request fails', async () => {
+    const fetch = render(Promise.resolve(new Response(null, { status: 503 })))
+    await act(async () => {})
+
+    expectSnapshot()
+    expect(fetch.mock.calls.some(([url]) => url.startsWith('https://github-contributions-api.jogruber.de/')))
+      .toBe(true)
+  })
+})
