@@ -5120,8 +5120,9 @@ button.signal-index__card[aria-selected='true'] {
     padding: 0.85rem 1rem;
   }
 
-  /* Hide hairline connectors in vertical layout */
-  .trace-connector {
+  /* Hide connectors and beam overlays in vertical layout */
+  .trace-connector,
+  .trace-stages > svg {
     display: none;
   }
 
