@@ -26,10 +26,7 @@ export default function NeuralSignalField() {
     let width = 0
     let height = 0
     let dpr = 1
-    let visible = true
-    let pageVisible = !document.hidden
     let strokeColor = getStrokeColor()
-    const isMobile = () => width < MOBILE_BREAKPOINT
 
     const resize = () => {
       const rect = host.getBoundingClientRect()
@@ -98,13 +95,37 @@ export default function NeuralSignalField() {
       context.globalAlpha = 1
     }
 
+    const resizeObserver = new ResizeObserver(resize)
+    const themeObserver = new MutationObserver(() => {
+      strokeColor = getStrokeColor()
+      draw(performance.now())
+    })
+
+    resizeObserver.observe(host)
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-design'],
+    })
+    resize()
+
+    if (reduceMotion) {
+      return () => {
+        resizeObserver.disconnect()
+        themeObserver.disconnect()
+      }
+    }
+
+    let visible = true
+    let pageVisible = !document.hidden
+    const isMobile = () => width < MOBILE_BREAKPOINT
+
     const tick = (time) => {
       if (visible && pageVisible) draw(time)
       frameRef.current = requestAnimationFrame(tick)
     }
 
     const onPointerMove = (event) => {
-      if (reduceMotion || isMobile()) return
+      if (isMobile()) return
       const rect = host.getBoundingClientRect()
       pointerRef.current.targetX = event.clientX - rect.left
       pointerRef.current.targetY = event.clientY - rect.top
@@ -121,27 +142,20 @@ export default function NeuralSignalField() {
       pageVisible = !document.hidden
     }
 
-    const resizeObserver = new ResizeObserver(resize)
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting
       if (visible) draw(performance.now())
     }, { rootMargin: '100px' })
-    const themeObserver = new MutationObserver(() => {
-      strokeColor = getStrokeColor()
-      draw(performance.now())
-    })
 
-    resizeObserver.observe(host)
     intersectionObserver.observe(host)
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
     host.addEventListener('pointermove', onPointerMove, { passive: true })
     host.addEventListener('pointerleave', onPointerLeave, { passive: true })
     document.addEventListener('visibilitychange', onVisibilityChange)
-    resize()
     frameRef.current = requestAnimationFrame(tick)
 
     return () => {
       cancelAnimationFrame(frameRef.current)
+      frameRef.current = 0
       resizeObserver.disconnect()
       intersectionObserver.disconnect()
       themeObserver.disconnect()
