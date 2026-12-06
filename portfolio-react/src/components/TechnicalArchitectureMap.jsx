@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { useId, useState, useSyncExternalStore } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 
 const variantLabels = {
   pipeline: 'Pipeline Architecture',
@@ -7,6 +7,17 @@ const variantLabels = {
   retrieval: 'Retrieval Architecture',
   training: 'Training Architecture',
 }
+
+const mobileQuery = '(max-width: 640px)'
+
+function subscribeToMobileLayout(onChange) {
+  const media = window.matchMedia(mobileQuery)
+  media.addEventListener('change', onChange)
+  return () => media.removeEventListener('change', onChange)
+}
+
+const getMobileLayout = () => window.matchMedia(mobileQuery).matches
+const getServerLayout = () => false
 
 export default function TechnicalArchitectureMap({
   stages,
@@ -16,29 +27,45 @@ export default function TechnicalArchitectureMap({
 }) {
   const reduceMotion = useReducedMotion()
   const [hoveredId, setHoveredId] = useState(null)
-  const active = stages.find(s => s.id === activeStage)
+  const id = useId()
+  const isMobile = useSyncExternalStore(subscribeToMobileLayout, getMobileLayout, getServerLayout)
+  const tabId = stageId => `${id}-tab-${stageId}`
+  const panelId = stageId => `${id}-panel-${stageId}`
 
-  const handleKeyDown = useCallback(
-    (e) => {
-      const currentIdx = stages.findIndex(s => s.id === activeStage)
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-        e.preventDefault()
-        const next = stages[(currentIdx + 1) % stages.length]
-        onStageChange(next.id)
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-        e.preventDefault()
-        const prev = stages[(currentIdx - 1 + stages.length) % stages.length]
-        onStageChange(prev.id)
-      } else if (e.key === 'Home') {
-        e.preventDefault()
-        onStageChange(stages[0].id)
-      } else if (e.key === 'End') {
-        e.preventDefault()
-        onStageChange(stages[stages.length - 1].id)
-      }
-    },
-    [stages, activeStage, onStageChange]
-  )
+  function handleKeyDown(e) {
+    const tabs = Array.from(e.currentTarget.querySelectorAll('[role="tab"]'))
+    const currentIdx = tabs.indexOf(e.target)
+    if (currentIdx === -1) return
+
+    let next
+    if (e.key === (isMobile ? 'ArrowDown' : 'ArrowRight')) {
+      next = (currentIdx + 1) % tabs.length
+    } else if (e.key === (isMobile ? 'ArrowUp' : 'ArrowLeft')) {
+      next = (currentIdx - 1 + tabs.length) % tabs.length
+    } else if (e.key === 'Home') {
+      next = 0
+    } else if (e.key === 'End') {
+      next = tabs.length - 1
+    } else {
+      return
+    }
+
+    e.preventDefault()
+    tabs[next].focus()
+    onStageChange(stages[next].id)
+  }
+
+  function tabProps(stage) {
+    const isActive = stage.id === activeStage
+    return {
+      role: 'tab',
+      id: tabId(stage.id),
+      'aria-selected': isActive,
+      'aria-controls': panelId(stage.id),
+      tabIndex: isActive ? 0 : -1,
+      onClick: () => onStageChange(stage.id),
+    }
+  }
 
   return (
     <div
@@ -77,7 +104,7 @@ export default function TechnicalArchitectureMap({
       <div
         role="tablist"
         aria-label={`${variantLabels[variant] || 'Pipeline'} stages`}
-        aria-orientation="horizontal"
+        aria-orientation={isMobile ? 'vertical' : 'horizontal'}
         onKeyDown={handleKeyDown}
         style={{
           padding: '1.25rem',
@@ -85,123 +112,26 @@ export default function TechnicalArchitectureMap({
           WebkitOverflowScrolling: 'touch',
         }}
       >
-        {/* Desktop layout */}
-        <div className="tam-desktop" style={{
+        <div className={isMobile ? 'tam-mobile' : 'tam-desktop'} style={{
           display: 'flex',
-          alignItems: 'center',
+          flexDirection: isMobile ? 'column' : 'row',
+          alignItems: isMobile ? undefined : 'center',
           gap: 0,
         }}>
           {stages.map((stage, i) => {
             const isActive = stage.id === activeStage
             const isHovered = stage.id === hoveredId
             return (
-              <div key={stage.id} style={{ display: 'contents' }}>
-                <motion.button
-                  role="tab"
-                  id={`tam-tab-${stage.id}`}
-                  aria-selected={isActive}
-                  aria-controls={`tam-panel-${stage.id}`}
-                  tabIndex={isActive ? 0 : -1}
-                  onClick={() => onStageChange(stage.id)}
-                  onMouseEnter={() => setHoveredId(stage.id)}
-                  onMouseLeave={() => setHoveredId(null)}
-                  animate={{
-                    borderColor: isActive
-                      ? 'var(--color-accent)'
-                      : isHovered
-                        ? 'var(--color-border-strong)'
-                        : 'var(--color-border)',
-                  }}
-                  transition={reduceMotion ? { duration: 0 } : { duration: 0.15 }}
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: '0.25rem',
-                    padding: '10px 16px',
-                    border: '1px solid var(--color-border)',
-                    borderRadius: 10,
-                    background: isActive
-                      ? 'var(--color-accent-soft)'
-                      : 'transparent',
-                    cursor: 'pointer',
-                    minWidth: 100,
-                    flex: '0 0 auto',
-                    position: 'relative',
-                    outline: 'none',
-                  }}
-                >
-                  {/* Step number */}
-                  <span
-                    style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.65rem',
-                      color: isActive ? 'var(--color-accent)' : 'var(--color-text-subtle)',
-                      letterSpacing: '0.05em',
-                    }}
-                  >
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                  {/* Label */}
-                  <span
-                    style={{
-                      fontSize: 'var(--text-sm)',
-                      fontWeight: isActive ? 600 : 500,
-                      color: isActive ? 'var(--color-text)' : 'var(--color-text-muted)',
-                      textAlign: 'center',
-                      lineHeight: 1.3,
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    {stage.label}
-                  </span>
-                </motion.button>
-
-                {/* Connector arrow between nodes */}
-                {i < stages.length - 1 && (
+              <div
+                key={stage.id}
+                style={isMobile
+                  ? { display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }
+                  : { display: 'contents' }}
+              >
+                {/* Vertical stepper indicator */}
+                {isMobile && (
                   <div
                     aria-hidden="true"
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      flexShrink: 0,
-                      width: 32,
-                      justifyContent: 'center',
-                    }}
-                  >
-                    <svg width="28" height="16" viewBox="0 0 28 16">
-                      <line
-                        x1="0" y1="8" x2="20" y2="8"
-                        stroke="var(--color-border-strong)"
-                        strokeWidth="1"
-                      />
-                      <polygon
-                        points="18,4 26,8 18,12"
-                        fill="var(--color-border-strong)"
-                      />
-                    </svg>
-                  </div>
-                )}
-              </div>
-            )
-          })}
-        </div>
-
-        {/* Mobile layout */}
-        <div className="tam-mobile" style={{ display: 'none' }}>
-          {stages.map((stage, i) => {
-            const isActive = stage.id === activeStage
-            return (
-              <div key={stage.id}>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: '0.75rem',
-                  }}
-                >
-                  {/* Vertical stepper indicator */}
-                  <div
                     style={{
                       display: 'flex',
                       flexDirection: 'column',
@@ -233,65 +163,105 @@ export default function TechnicalArchitectureMap({
                       />
                     )}
                   </div>
+                )}
 
-                  <button
-                    role="tab"
-                    aria-selected={isActive}
-                    tabIndex={isActive ? 0 : -1}
-                    onClick={() => onStageChange(stage.id)}
+                <motion.button
+                  {...tabProps(stage)}
+                  onMouseEnter={() => setHoveredId(stage.id)}
+                  onMouseLeave={() => setHoveredId(null)}
+                  animate={{
+                    borderColor: isActive
+                      ? 'var(--color-accent)'
+                      : !isMobile && isHovered
+                        ? 'var(--color-border-strong)'
+                        : 'var(--color-border)',
+                  }}
+                  transition={{ duration: isMobile || reduceMotion ? 0 : 0.15 }}
+                  style={{
+                    display: 'flex',
+                    flexDirection: isMobile ? 'row' : 'column',
+                    alignItems: 'center',
+                    gap: isMobile ? '0.5rem' : '0.25rem',
+                    padding: isMobile ? '8px 14px' : '10px 16px',
+                    border: '1px solid var(--color-border)',
+                    borderRadius: 10,
+                    background: isActive
+                      ? 'var(--color-accent-soft)'
+                      : 'transparent',
+                    cursor: 'pointer',
+                    ...(isMobile
+                      ? { width: '100%', textAlign: 'left', marginBottom: i < stages.length - 1 ? 4 : 0 }
+                      : { minWidth: 100, flex: '0 0 auto', position: 'relative' }),
+                  }}
+                >
+                  {/* Step number */}
+                  <span
+                    style={{
+                      fontFamily: 'var(--font-mono)',
+                      fontSize: '0.65rem',
+                      color: isActive ? 'var(--color-accent)' : 'var(--color-text-subtle)',
+                      letterSpacing: isMobile ? undefined : '0.05em',
+                    }}
+                  >
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  {/* Label */}
+                  <span
+                    style={{
+                      fontSize: 'var(--text-sm)',
+                      fontWeight: isActive ? 600 : 500,
+                      color: isActive ? 'var(--color-text)' : 'var(--color-text-muted)',
+                      ...(isMobile ? {} : { textAlign: 'center', lineHeight: 1.3, whiteSpace: 'nowrap' }),
+                    }}
+                  >
+                    {stage.label}
+                  </span>
+                </motion.button>
+
+                {/* Connector arrow between nodes */}
+                {!isMobile && i < stages.length - 1 && (
+                  <div
+                    aria-hidden="true"
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '0.5rem',
-                      padding: '8px 14px',
-                      border: isActive ? '1px solid var(--color-accent)' : '1px solid var(--color-border)',
-                      borderRadius: 10,
-                      background: isActive ? 'var(--color-accent-soft)' : 'transparent',
-                      cursor: 'pointer',
-                      width: '100%',
-                      textAlign: 'left',
-                      marginBottom: i < stages.length - 1 ? 4 : 0,
-                      outline: 'none',
+                      flexShrink: 0,
+                      width: 32,
+                      justifyContent: 'center',
                     }}
                   >
-                    <span
-                      style={{
-                        fontFamily: 'var(--font-mono)',
-                        fontSize: '0.65rem',
-                        color: isActive ? 'var(--color-accent)' : 'var(--color-text-subtle)',
-                      }}
-                    >
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 'var(--text-sm)',
-                        fontWeight: isActive ? 600 : 500,
-                        color: isActive ? 'var(--color-text)' : 'var(--color-text-muted)',
-                      }}
-                    >
-                      {stage.label}
-                    </span>
-                  </button>
-                </div>
+                    <svg width="28" height="16" viewBox="0 0 28 16">
+                      <line
+                        x1="0" y1="8" x2="20" y2="8"
+                        stroke="var(--color-border-strong)"
+                        strokeWidth="1"
+                      />
+                      <polygon
+                        points="18,4 26,8 18,12"
+                        fill="var(--color-border-strong)"
+                      />
+                    </svg>
+                  </div>
+                )}
               </div>
             )
           })}
         </div>
       </div>
 
-      {/* Detail panel */}
-      <AnimatePresence mode="wait">
-        {active && (
+      {stages.map((stage, i) => {
+        const isActive = stage.id === activeStage
+        return (
           <motion.div
-            key={active.id}
-            id={`tam-panel-${active.id}`}
+            key={stage.id}
+            id={panelId(stage.id)}
             role="tabpanel"
-            aria-labelledby={`tam-tab-${active.id}`}
-            initial={reduceMotion ? {} : { opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? {} : { opacity: 0 }}
-            transition={{ duration: 0.15 }}
+            aria-labelledby={tabId(stage.id)}
+            hidden={!isActive}
+            tabIndex={0}
+            initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+            animate={isActive || reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }}
+            transition={{ duration: isActive && !reduceMotion ? 0.15 : 0 }}
             style={{
               margin: '0 1.25rem 1.25rem',
               padding: '1rem 1.25rem',
@@ -317,7 +287,7 @@ export default function TechnicalArchitectureMap({
                   letterSpacing: '0.05em',
                 }}
               >
-                Stage {stages.findIndex(s => s.id === active.id) + 1}
+                Stage {i + 1}
               </span>
               <span
                 style={{
@@ -326,7 +296,7 @@ export default function TechnicalArchitectureMap({
                   color: 'var(--color-text)',
                 }}
               >
-                {active.label}
+                {stage.label}
               </span>
             </div>
             <p
@@ -337,21 +307,11 @@ export default function TechnicalArchitectureMap({
                 lineHeight: 'var(--line-height-relaxed)',
               }}
             >
-              {active.detail}
+              {stage.detail}
             </p>
           </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Responsive styles */}
-      <style>{`
-        .tam-desktop { display: flex !important; }
-        .tam-mobile { display: none !important; }
-        @media (max-width: 640px) {
-          .tam-desktop { display: none !important; }
-          .tam-mobile { display: flex !important; flex-direction: column; }
-        }
-      `}</style>
+        )
+      })}
     </div>
   )
 }
