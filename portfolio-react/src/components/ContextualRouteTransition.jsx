@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useOutlet } from 'react-router-dom'
-import { useDisplayLocation } from '../lib/displayLocation'
+import { useDisplayRoute } from '../lib/displayLocation'
+import { restoreScrollPosition } from '../lib/restoreScrollPosition'
 import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
 
 const FADE_MS = 180
@@ -19,10 +20,12 @@ const routeMeta = (pathname) => {
 
 export default function ContextualRouteTransition() {
   const live = useLocation()
-  const display = useDisplayLocation()
+  const display = useDisplayRoute()
   const outlet = useOutlet()
   const reduceMotion = usePrefersReducedMotion()
-  const { pathname, hash, key } = display ?? live
+  const { pathname, hash, key } = display?.location ?? live
+  const scrollPosition = display?.scrollPosition
+  const finishRestoration = display?.finishRestoration
   const outletRef = useRef(outlet)
   const [view, setView] = useState(() => ({ pathname, node: outlet }))
   const [shown, setShown] = useState(true)
@@ -30,12 +33,13 @@ export default function ContextualRouteTransition() {
   outletRef.current = outlet
 
   useLayoutEffect(() => {
-    if (hash || view.pathname !== pathname) return
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
-  }, [hash, pathname, view.pathname])
+    if (view.pathname !== pathname) return
+    if (scrollPosition) return restoreScrollPosition(scrollPosition, finishRestoration)
+    if (!hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+      return
+    }
 
-  useLayoutEffect(() => {
-    if (!hash || view.pathname !== pathname) return
     const target = document.getElementById(hash.slice(1))
     if (!target) return
     const navbarHeight = parseInt(
@@ -44,7 +48,7 @@ export default function ContextualRouteTransition() {
     )
     const top = target.getBoundingClientRect().top + window.scrollY - navbarHeight - 8
     window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' })
-  }, [hash, key, pathname, reduceMotion, view.pathname])
+  }, [finishRestoration, hash, key, pathname, reduceMotion, scrollPosition, view.pathname])
 
   useEffect(() => {
     if (pathname === view.pathname) return undefined
