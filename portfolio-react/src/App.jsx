@@ -15,6 +15,7 @@ import { getLoadedPage, routeImporters } from './lib/routePrefetch'
 import MainLayout from './layouts/MainLayout'
 import RouteLoadingBar from './components/RouteLoadingBar'
 import SmoothRoutes from './components/SmoothRoutes'
+import NotFoundPage from './pages/NotFoundPage'
 
 /**
  * Re-reads persisted theme/design-mode on navigation so the host app adopts
@@ -141,6 +142,7 @@ export default function App() {
             <Route path="/skills"     element={<ResolvedPage routeKey="/skills" />} />
             <Route path="/projects/:slug" element={<ResolvedPage routeKey="/projects/:slug" />} />
             <Route path="/lab"        element={<ResolvedPage routeKey="/lab" />} />
+            <Route path="*"           element={<NotFoundPage />} />
           </Route>
         </SmoothRoutes>
       </BrowserRouter>
