@@ -81,7 +81,8 @@ export default function LiveContributionStream() {
       {events.length ? (
         <div
           className="activity-stream__track"
-          role="img"
+          tabIndex={0}
+          role="region"
           aria-label={`${events.length} recent contribution events`}
         >
           <div className="activity-stream__line" />
