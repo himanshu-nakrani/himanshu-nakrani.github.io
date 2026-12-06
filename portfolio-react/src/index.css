@@ -2957,6 +2957,10 @@ button.signal-index__card[aria-selected='true'] {
     grid-template-columns: 1fr;
   }
 
+  .xp-focus li.is-open .xp-focus__panel {
+    max-height: none;
+  }
+
   .xp-metrics {
     grid-template-columns: 1fr 1fr;
   }

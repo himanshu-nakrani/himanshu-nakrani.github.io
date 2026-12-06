@@ -68,7 +68,7 @@ function FocusGrid({ items, bullets }) {
   const openId = pinnedId || hoverId
 
   useEffect(() => {
-    if (!pinnedId) return undefined
+    if (!openId) return undefined
     const onKey = (event) => {
       if (event.key === 'Escape') {
         setPinnedId(null)
@@ -76,7 +76,7 @@ function FocusGrid({ items, bullets }) {
       }
     }
     const onPointer = (event) => {
-      if (!event.target.closest?.('.xp-focus')) {
+      if (pinnedId && !event.target.closest?.('.xp-focus')) {
         setPinnedId(null)
         setHoverId(null)
       }
@@ -87,7 +87,7 @@ function FocusGrid({ items, bullets }) {
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('pointerdown', onPointer)
     }
-  }, [pinnedId])
+  }, [openId, pinnedId])
 
   if (!items?.length) return null
 
