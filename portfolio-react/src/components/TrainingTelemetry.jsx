@@ -8,6 +8,14 @@ const benchmarkSeries = [
   { name: 'HellaSwag', base: 25.8, sft: 26.7, grpo: 26.3 },
 ]
 
+const benchmarkStages = [
+  ['base', 'Base'],
+  ['sft', 'SFT'],
+  ['grpo', 'GRPO'],
+]
+
+const maxScore = 30
+
 const metrics = [
   ['Parameters', '1.07B'],
   ['Pretraining tokens', '~57B'],
@@ -15,10 +23,45 @@ const metrics = [
   ['Throughput', '~8.9k tok/s/chip'],
 ]
 
+function BenchmarkBarList() {
+  return (
+    <div className="telemetry__mobile">
+      <div className="telemetry__list-heading">
+        <span id="telemetry-benchmarks">Benchmark accuracy</span>
+        <span>0–{maxScore}% scale</span>
+      </div>
+      <div className="telemetry__list-columns telemetry__list-legend" aria-hidden="true">
+        {benchmarkStages.map(([stage, label]) => (
+          <span key={stage} className={`telemetry__list-stage--${stage}`}>{label}</span>
+        ))}
+      </div>
+      <ul className="telemetry__list" role="list" aria-labelledby="telemetry-benchmarks">
+        {benchmarkSeries.map((benchmark) => (
+          <li key={benchmark.name}>
+            <strong className="telemetry__list-name">{benchmark.name}</strong>
+            <div className="telemetry__list-columns">
+              {benchmarkStages.map(([stage, label]) => {
+                const score = benchmark[stage]
+                return (
+                  <div key={stage} className={`telemetry__list-stage--${stage}`}>
+                    <span className="telemetry__list-score"><span className="sr-only">{label}: </span>{score}%</span>
+                    <span className="telemetry__list-track" aria-hidden="true">
+                      <span style={{ width: `${(score / maxScore) * 100}%` }} />
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export default function TrainingTelemetry() {
   const reduceMotion = useReducedMotion()
   const chartHeight = 220
-  const maxScore = 30
 
   return (
     <section className="signature-visual telemetry" aria-labelledby="telemetry-title">
@@ -44,7 +87,7 @@ export default function TrainingTelemetry() {
               const groupX = 76 + index * 137
               return (
                 <g key={benchmark.name}>
-                  {['base', 'sft', 'grpo'].map((stage, stageIndex) => {
+                  {benchmarkStages.map(([stage], stageIndex) => {
                     const score = benchmark[stage]
                     const height = (score / maxScore) * chartHeight
                     return (
@@ -70,11 +113,11 @@ export default function TrainingTelemetry() {
             })}
           </svg>
           <div className="telemetry__legend">
-            <span className="is-base">Base</span>
-            <span className="is-sft">SFT</span>
-            <span className="is-grpo">GRPO</span>
+            {benchmarkStages.map(([stage, label]) => <span key={stage} className={`is-${stage}`}>{label}</span>)}
           </div>
         </div>
+
+        <BenchmarkBarList />
 
         <div className="telemetry__metrics">
           {metrics.map(([label, value], index) => (
