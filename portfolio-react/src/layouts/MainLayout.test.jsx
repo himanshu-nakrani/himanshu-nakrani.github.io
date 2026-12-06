@@ -71,8 +71,10 @@ it.each([
   const originalPath = window.location.href
   const palette = () => host.querySelector('[aria-label="Command palette"]')
   const press = async (key, modifiers = {}) => {
-    await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true, ...modifiers })))
+    const event = new KeyboardEvent('keydown', { key, cancelable: true, ...modifiers })
+    await act(async () => document.dispatchEvent(event))
     await act(async () => vi.dynamicImportSettled())
+    return event
   }
 
   try {
@@ -89,7 +91,8 @@ it.each([
 
     await act(async () => host.querySelector(trigger).click())
     expect(host.querySelector(panel)).not.toBeNull()
-    await press('k', { [modifier]: true })
+    const shortcut = await press('k', { [modifier]: true })
+    expect(shortcut.defaultPrevented).toBe(true)
     expect(palette()).toBeNull()
     expect(host.querySelector(panel)).not.toBeNull()
 
