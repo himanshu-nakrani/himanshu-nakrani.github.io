@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { DisplayLocationContext } from '../lib/displayLocation'
 import { prefetchRoute } from '../lib/routePrefetch'
@@ -26,6 +26,7 @@ export default function SmoothRoutes({ children }) {
   const finishRestoration = useCallback((position) => {
     if (pendingRestoration.current === position) pendingRestoration.current = undefined
   }, [])
+  const displayContext = useMemo(() => ({ ...display, finishRestoration }), [display, finishRestoration])
 
   useLayoutEffect(() => {
     if (!('scrollRestoration' in window.history)) return undefined
@@ -74,7 +75,7 @@ export default function SmoothRoutes({ children }) {
   }, [displayLocation, location, navigationType])
 
   return (
-    <DisplayLocationContext.Provider value={{ ...display, finishRestoration }}>
+    <DisplayLocationContext.Provider value={displayContext}>
       {waiting ? <RouteLoadingBar /> : null}
       <div key={shellKey(displayLocation.pathname)} className="shell-route shell-route--enter">
         <Routes location={displayLocation}>{children}</Routes>
