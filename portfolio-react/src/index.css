@@ -3246,6 +3246,10 @@ button.signal-index__card[aria-selected='true'] {
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
 }
 
+:is(.pddp-metrics-grid, .rddp-metrics-grid) > .editorial-card {
+  container-type: inline-size;
+}
+
 .profile-ledger-row {
   --profile-platform-tint: var(--profile-platform-color);
   position: relative;
