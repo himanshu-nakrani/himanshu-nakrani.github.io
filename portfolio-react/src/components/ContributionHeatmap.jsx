@@ -26,6 +26,7 @@ function levelBackgrounds() {
 
 export default function ContributionHeatmap({
   src,
+  data,
   username,
   profileHref,
   title = 'Contribution heatmap',
@@ -43,6 +44,7 @@ export default function ContributionHeatmap({
   const LEVEL_BG = levelBackgrounds()
 
   useEffect(() => {
+    if (!src) return
     let cancelled = false
     fetch(`${import.meta.env.BASE_URL}${src}`, { cache: 'force-cache' })
       .then((r) => {
@@ -54,7 +56,7 @@ export default function ContributionHeatmap({
     return () => { cancelled = true }
   }, [src])
 
-  const payload = useMemo(() => normalizeHeatmapPayload(rawData), [rawData])
+  const payload = useMemo(() => normalizeHeatmapPayload(data ?? rawData), [data, rawData])
 
   const availableYears = payload?.availableYears ?? []
   const showYearSelector = availableYears.length > 1
