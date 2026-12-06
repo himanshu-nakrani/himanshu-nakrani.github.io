@@ -1,5 +1,5 @@
-import { useState, useCallback } from 'react'
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
+import { useId, useState, useSyncExternalStore } from 'react'
+import { motion, useReducedMotion } from 'framer-motion'
 
 const variantLabels = {
   pipeline: 'Pipeline Architecture',
@@ -7,6 +7,17 @@ const variantLabels = {
   retrieval: 'Retrieval Architecture',
   training: 'Training Architecture',
 }
+
+const mobileQuery = '(max-width: 640px)'
+
+function subscribeToMobileLayout(onChange) {
+  const media = window.matchMedia(mobileQuery)
+  media.addEventListener('change', onChange)
+  return () => media.removeEventListener('change', onChange)
+}
+
+const getMobileLayout = () => window.matchMedia(mobileQuery).matches
+const getServerLayout = () => false
 
 export default function TechnicalArchitectureMap({
   stages,
@@ -16,29 +27,45 @@ export default function TechnicalArchitectureMap({
 }) {
   const reduceMotion = useReducedMotion()
   const [hoveredId, setHoveredId] = useState(null)
-  const active = stages.find(s => s.id === activeStage)
+  const id = useId()
+  const isMobile = useSyncExternalStore(subscribeToMobileLayout, getMobileLayout, getServerLayout)
+  const tabId = stageId => `${id}-tab-${stageId}`
+  const panelId = stageId => `${id}-panel-${stageId}`
 
-  const handleKeyDown = useCallback(
-    (e) => {
-      const currentIdx = stages.findIndex(s => s.id === activeStage)
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-        e.preventDefault()
-        const next = stages[(currentIdx + 1) % stages.length]
-        onStageChange(next.id)
-      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-        e.preventDefault()
-        const prev = stages[(currentIdx - 1 + stages.length) % stages.length]
-        onStageChange(prev.id)
-      } else if (e.key === 'Home') {
-        e.preventDefault()
-        onStageChange(stages[0].id)
-      } else if (e.key === 'End') {
-        e.preventDefault()
-        onStageChange(stages[stages.length - 1].id)
-      }
-    },
-    [stages, activeStage, onStageChange]
-  )
+  function handleKeyDown(e) {
+    const tabs = Array.from(e.currentTarget.querySelectorAll('[role="tab"]'))
+    const currentIdx = tabs.indexOf(e.target)
+    if (currentIdx === -1) return
+
+    let next
+    if (e.key === (isMobile ? 'ArrowDown' : 'ArrowRight')) {
+      next = (currentIdx + 1) % tabs.length
+    } else if (e.key === (isMobile ? 'ArrowUp' : 'ArrowLeft')) {
+      next = (currentIdx - 1 + tabs.length) % tabs.length
+    } else if (e.key === 'Home') {
+      next = 0
+    } else if (e.key === 'End') {
+      next = tabs.length - 1
+    } else {
+      return
+    }
+
+    e.preventDefault()
+    tabs[next].focus()
+    onStageChange(stages[next].id)
+  }
+
+  function tabProps(stage) {
+    const isActive = stage.id === activeStage
+    return {
+      role: 'tab',
+      id: tabId(stage.id),
+      'aria-selected': isActive,
+      'aria-controls': panelId(stage.id),
+      tabIndex: isActive ? 0 : -1,
+      onClick: () => onStageChange(stage.id),
+    }
+  }
 
   return (
     <div
@@ -77,7 +104,7 @@ export default function TechnicalArchitectureMap({
       <div
         role="tablist"
         aria-label={`${variantLabels[variant] || 'Pipeline'} stages`}
-        aria-orientation="horizontal"
+        aria-orientation={isMobile ? 'vertical' : 'horizontal'}
         onKeyDown={handleKeyDown}
         style={{
           padding: '1.25rem',
@@ -85,24 +112,19 @@ export default function TechnicalArchitectureMap({
           WebkitOverflowScrolling: 'touch',
         }}
       >
-        {/* Desktop layout */}
-        <div className="tam-desktop" style={{
+        <div className={isMobile ? 'tam-mobile' : 'tam-desktop'} style={{
           display: 'flex',
-          alignItems: 'center',
+          flexDirection: isMobile ? 'column' : 'row',
+          alignItems: isMobile ? undefined : 'center',
           gap: 0,
         }}>
-          {stages.map((stage, i) => {
+          {!isMobile ? stages.map((stage, i) => {
             const isActive = stage.id === activeStage
             const isHovered = stage.id === hoveredId
             return (
               <div key={stage.id} style={{ display: 'contents' }}>
                 <motion.button
-                  role="tab"
-                  id={`tam-tab-${stage.id}`}
-                  aria-selected={isActive}
-                  aria-controls={`tam-panel-${stage.id}`}
-                  tabIndex={isActive ? 0 : -1}
-                  onClick={() => onStageChange(stage.id)}
+                  {...tabProps(stage)}
                   onMouseEnter={() => setHoveredId(stage.id)}
                   onMouseLeave={() => setHoveredId(null)}
                   animate={{
@@ -128,7 +150,6 @@ export default function TechnicalArchitectureMap({
                     minWidth: 100,
                     flex: '0 0 auto',
                     position: 'relative',
-                    outline: 'none',
                   }}
                 >
                   {/* Step number */}
@@ -184,12 +205,7 @@ export default function TechnicalArchitectureMap({
                 )}
               </div>
             )
-          })}
-        </div>
-
-        {/* Mobile layout */}
-        <div className="tam-mobile" style={{ display: 'none' }}>
-          {stages.map((stage, i) => {
+          }) : stages.map((stage, i) => {
             const isActive = stage.id === activeStage
             return (
               <div key={stage.id}>
@@ -235,10 +251,7 @@ export default function TechnicalArchitectureMap({
                   </div>
 
                   <button
-                    role="tab"
-                    aria-selected={isActive}
-                    tabIndex={isActive ? 0 : -1}
-                    onClick={() => onStageChange(stage.id)}
+                    {...tabProps(stage)}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
@@ -251,7 +264,6 @@ export default function TechnicalArchitectureMap({
                       width: '100%',
                       textAlign: 'left',
                       marginBottom: i < stages.length - 1 ? 4 : 0,
-                      outline: 'none',
                     }}
                   >
                     <span
@@ -280,18 +292,19 @@ export default function TechnicalArchitectureMap({
         </div>
       </div>
 
-      {/* Detail panel */}
-      <AnimatePresence mode="wait">
-        {active && (
+      {stages.map((stage, i) => {
+        const isActive = stage.id === activeStage
+        return (
           <motion.div
-            key={active.id}
-            id={`tam-panel-${active.id}`}
+            key={stage.id}
+            id={panelId(stage.id)}
             role="tabpanel"
-            aria-labelledby={`tam-tab-${active.id}`}
-            initial={reduceMotion ? {} : { opacity: 0, y: 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={reduceMotion ? {} : { opacity: 0 }}
-            transition={{ duration: 0.15 }}
+            aria-labelledby={tabId(stage.id)}
+            hidden={!isActive}
+            tabIndex={0}
+            initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+            animate={isActive || reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }}
+            transition={{ duration: isActive && !reduceMotion ? 0.15 : 0 }}
             style={{
               margin: '0 1.25rem 1.25rem',
               padding: '1rem 1.25rem',
@@ -317,7 +330,7 @@ export default function TechnicalArchitectureMap({
                   letterSpacing: '0.05em',
                 }}
               >
-                Stage {stages.findIndex(s => s.id === active.id) + 1}
+                Stage {i + 1}
               </span>
               <span
                 style={{
@@ -326,7 +339,7 @@ export default function TechnicalArchitectureMap({
                   color: 'var(--color-text)',
                 }}
               >
-                {active.label}
+                {stage.label}
               </span>
             </div>
             <p
@@ -337,21 +350,11 @@ export default function TechnicalArchitectureMap({
                 lineHeight: 'var(--line-height-relaxed)',
               }}
             >
-              {active.detail}
+              {stage.detail}
             </p>
           </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Responsive styles */}
-      <style>{`
-        .tam-desktop { display: flex !important; }
-        .tam-mobile { display: none !important; }
-        @media (max-width: 640px) {
-          .tam-desktop { display: none !important; }
-          .tam-mobile { display: flex !important; flex-direction: column; }
-        }
-      `}</style>
+        )
+      })}
     </div>
   )
 }

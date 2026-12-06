@@ -5161,16 +5161,6 @@ button.signal-index__card[aria-selected='true'] {
    Responsive CSS for deep-dive pages, lab, and showcase components
    ======================================== */
 
-/* Architecture Map — responsive */
-@media (max-width: 640px) {
-  .tam-desktop { display: none !important; }
-  .tam-mobile { display: block !important; }
-}
-@media (min-width: 641px) {
-  .tam-desktop { display: flex !important; }
-  .tam-mobile { display: none !important; }
-}
-
 /* Agent Run Viewer — responsive */
 @media (max-width: 640px) {
   .arv-desktop { display: none !important; }
@@ -6791,4 +6781,3 @@ label .btn {
     transform: none;
   }
 }
-
