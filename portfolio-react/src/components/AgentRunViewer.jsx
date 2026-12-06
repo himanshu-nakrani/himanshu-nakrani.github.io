@@ -59,6 +59,7 @@ function StatusBadge({ status }) {
 function EventListItem({ step, index, isSelected, onClick }) {
   return (
     <button
+      className="arv-step-button"
       onClick={onClick}
       aria-current={isSelected ? 'true' : undefined}
       aria-label={`Event ${index + 1}: ${step.label}, status: ${step.status}`}
@@ -75,7 +76,6 @@ function EventListItem({ step, index, isSelected, onClick }) {
         background: isSelected ? 'var(--color-accent-soft)' : 'transparent',
         cursor: 'pointer',
         textAlign: 'left',
-        outline: 'none',
         transition: 'all 0.12s ease',
         borderBottom: '1px solid var(--color-border)',
       }}
@@ -253,6 +253,7 @@ export default function AgentRunViewer({ steps }) {
           return (
             <div key={step.id}>
               <button
+                className="arv-step-button"
                 onClick={() => handleToggleExpand(step.id)}
                 aria-expanded={isExpanded}
                 aria-label={`${step.label}, status: ${step.status}`}
@@ -267,7 +268,6 @@ export default function AgentRunViewer({ steps }) {
                   background: isExpanded ? 'var(--color-accent-soft)' : 'transparent',
                   cursor: 'pointer',
                   textAlign: 'left',
-                  outline: 'none',
                 }}
               >
                 <StatusDot status={step.status} />

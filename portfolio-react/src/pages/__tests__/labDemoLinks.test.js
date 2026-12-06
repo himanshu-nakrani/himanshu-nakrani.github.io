@@ -79,3 +79,23 @@ describe('Lab module sizing', () => {
     }
   })
 })
+
+describe('Lab step focus styles', () => {
+  it.each([
+    ['alpha-trace-replay', '.trace-replay-steps button'],
+    ['agent-run-viewer', '.arv-desktop nav button'],
+    ['agent-run-viewer', '.arv-mobile button[aria-expanded]'],
+  ])('leaves %s controls (%s) eligible for the shared focus outline', async (moduleId, selector) => {
+    const window = new Window()
+    try {
+      window.document.body.innerHTML = renderRoute(`/lab?module=${moduleId}`)
+      const buttons = [...window.document.querySelectorAll(selector)]
+      expect(buttons.length).toBeGreaterThan(0)
+      for (const button of buttons) {
+        expect(button.getAttribute('style')).not.toMatch(/(?:^|;)outline(?:-style)?:\s*none\b/)
+      }
+    } finally {
+      await window.happyDOM.close()
+    }
+  })
+})
