@@ -124,7 +124,7 @@ export default function ResearchPage() {
         <section id="method" className="editorial-section section-hairline">
           <p className="editorial-kicker">[ 03 ] · Method</p>
           <h2 className="editorial-section-title">Graph-of-Thoughts pipeline</h2>
-          <div role="group" aria-label="Graph-of-Thoughts methodology steps" className="signal-index">
+          <div role="group" aria-label="Graph-of-Thoughts methodology steps" className="signal-index signal-index--methodology">
             {methodologySteps.map((step, index) => {
               const active = activeMethodNode === index
               return (
