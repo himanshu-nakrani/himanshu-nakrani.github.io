@@ -5173,6 +5173,8 @@ button.signal-index__card[aria-selected='true'] {
    ======================================== */
 
 /* Agent Run Viewer — responsive */
+.arv-step-button:focus-visible { outline-offset: -6px; }
+
 @media (max-width: 640px) {
   .arv-desktop { display: none !important; }
   .arv-mobile { display: block !important; }
@@ -5232,6 +5234,7 @@ button.signal-index__card[aria-selected='true'] {
 /* Trace replay steps — wrap to grid on small screens */
 .trace-replay-steps::-webkit-scrollbar { display: none; }
 .trace-replay-steps { scrollbar-width: none; }
+.trace-replay-steps button { scroll-margin-inline: calc(var(--focus-ring-offset) + 3px); }
 
 @media (max-width: 480px) {
   .trace-replay-steps {
