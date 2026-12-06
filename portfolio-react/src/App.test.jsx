@@ -112,3 +112,10 @@ it('clears the 404 title and noindex when leaving for the standalone one-pager',
     MotionGlobalConfig.skipAnimations = skipAnimations
   }
 })
+
+it('shows the not-found page at the retired 3D nav demo URL', async () => {
+  const main = await renderPath('/demo/3d-nav')
+
+  expect(main?.querySelector('h1')?.textContent).toBe('Page not found')
+  expect(main.querySelector('a[href="/"]')?.textContent).toBe('Back to Home')
+})
