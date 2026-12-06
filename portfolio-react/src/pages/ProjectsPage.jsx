@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { ArrowRight, ExternalLink, Lock, Search, X } from 'lucide-react'
 import DataIcon from '../components/DataIcon'
 import SEO from '../components/SEO'
 import Tag from '../components/Tag'
 import CountValue from '../components/CountValue'
 import { projects, technicalCaseStudies } from '../data/projects'
+import { getProjectAnchor } from '../lib/projectLinks'
 
 const FEATURED_TAGS = ['Text-to-SQL', 'RAG', 'LLM', 'FastAPI', 'AI Agents']
 const deepDiveSlugs = new Set(technicalCaseStudies.map((study) => study.slug))
@@ -23,6 +24,7 @@ const statusIndex = [
 // to prevent O(n) object allocations and redundant transformations inside the filter loop.
 const PROJECTS_WITH_SEARCH = projects.map(p => ({
   ...p,
+  anchor: getProjectAnchor(p.title),
   _searchKey: `${p.title} ${p.desc}`.toLowerCase(),
   // ⚡ Bolt Optimization: Pre-compute Set for tags to allow O(1) lookup in filter loop
   // instead of using Array.includes() which would cause O(N x M) time complexity
@@ -72,6 +74,7 @@ function ProjectCard({ item, index, onDetails, featured = false }) {
   return (
     <motion.article
       ref={ref}
+      id={item.anchor}
       className={`project-card editorial-card${featured ? ' project-card--featured' : ''}`}
       {...motionProps(reduceMotion, inView, (index % 3) * 0.05)}
     >
@@ -285,8 +288,15 @@ function ProjectModal({ project, onClose }) {
 }
 
 export default function ProjectsPage() {
+  const { key, hash } = useLocation()
+  const target = PROJECTS_WITH_SEARCH.find((project) => hash === `#${project.anchor}`)
+
+  return <ProjectsListing key={key} target={target} />
+}
+
+function ProjectsListing({ target }) {
   const [query, setQuery] = useState('')
-  const [activeFilter, setActiveFilter] = useState('Production')
+  const [activeFilter, setActiveFilter] = useState(target && target.badge !== 'Production' ? 'All' : 'Production')
   const [activeTag, setActiveTag] = useState('All')
   const [selected, setSelected] = useState(null)
   const searchInputRef = useRef(null)

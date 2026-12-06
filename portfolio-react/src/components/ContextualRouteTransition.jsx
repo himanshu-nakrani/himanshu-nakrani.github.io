@@ -22,8 +22,7 @@ export default function ContextualRouteTransition() {
   const display = useDisplayLocation()
   const outlet = useOutlet()
   const reduceMotion = usePrefersReducedMotion()
-  const pathname = display?.pathname ?? live.pathname
-  const hash = display?.hash ?? live.hash
+  const { pathname, hash, key } = display ?? live
   const outletRef = useRef(outlet)
   const [view, setView] = useState(() => ({ pathname, node: outlet }))
   const [shown, setShown] = useState(true)
@@ -45,7 +44,7 @@ export default function ContextualRouteTransition() {
     )
     const top = target.getBoundingClientRect().top + window.scrollY - navbarHeight - 8
     window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' })
-  }, [hash, pathname, reduceMotion, view.pathname])
+  }, [hash, key, pathname, reduceMotion, view.pathname])
 
   useEffect(() => {
     if (pathname === view.pathname) return undefined
