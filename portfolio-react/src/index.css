@@ -3587,7 +3587,7 @@ button.signal-index__card[aria-selected='true'] {
   align-items: center;
   gap: 0.55rem;
   margin-bottom: var(--space-4);
-  color: var(--color-accent);
+  color: var(--color-accent-strong);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: var(--font-weight-medium);
