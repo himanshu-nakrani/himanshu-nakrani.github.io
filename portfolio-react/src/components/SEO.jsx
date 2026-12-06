@@ -23,11 +23,16 @@ function upsertCanonical(url) {
   link.setAttribute('href', url)
 }
 
+function removeHeadElement(selector) {
+  document.querySelector(selector)?.remove()
+}
+
 export default function SEO({
   title = SITE_TITLE,
   description = SITE_DESCRIPTION,
   image = SITE_IMAGE,
   type = 'website',
+  noindex = false,
 }) {
   const location = useLocation()
   const url = absoluteUrl(location.pathname)
@@ -46,8 +51,14 @@ export default function SEO({
     upsertMeta('twitter:title', title, 'name')
     upsertMeta('twitter:description', description, 'name')
     upsertMeta('twitter:image', absoluteImage, 'name')
-    upsertCanonical(url)
-  }, [title, description, absoluteImage, url, type])
+    if (noindex) {
+      upsertMeta('robots', 'noindex', 'name')
+      removeHeadElement('link[rel="canonical"]')
+    } else {
+      removeHeadElement('meta[name="robots"]')
+      upsertCanonical(url)
+    }
+  }, [title, description, absoluteImage, url, type, noindex])
 
   return null
 }

@@ -103,6 +103,11 @@ function CollapsibleSection({ label, defaultOpen = false, children }) {
 function NotFound() {
   return (
     <section className="mvp2-page">
+      <SEO
+        title="Case study not found | Himanshu Nakrani"
+        description="The case study you're looking for may have been moved or doesn't have a deep-dive page yet."
+        noindex
+      />
       <div style={{ textAlign: 'center', padding: '4rem 1rem' }}>
         <p style={{
           fontSize: '0.72rem',
