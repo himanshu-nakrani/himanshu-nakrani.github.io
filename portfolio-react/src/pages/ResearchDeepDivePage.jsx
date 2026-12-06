@@ -157,12 +157,13 @@ function ResearchDeepDiveContent({ item }) {
               style={{ padding: '1rem 1.1rem', display: 'flex', flexDirection: 'column', gap: '0.2rem' }}
             >
                 <CountValue value={m.value} style={{
-                  fontSize: 'var(--text-stat)',
+                  fontSize: 'min(var(--text-stat), 27cqi)',
                   fontWeight: 'var(--font-weight-bold)',
                   color: 'var(--color-accent)',
                   fontFamily: 'var(--font-mono)',
                   fontFeatureSettings: '"tnum" 1',
                   lineHeight: 1,
+                  overflowWrap: 'anywhere',
                 }} />
               <span style={{
                 fontSize: '0.7rem',

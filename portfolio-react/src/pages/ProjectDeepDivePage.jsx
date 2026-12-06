@@ -579,23 +579,27 @@ function ProjectDeepDiveContent({ study }) {
           color: var(--color-accent);
           font-family: var(--font-mono);
           font-feature-settings: "tnum" 1;
-          font-size: clamp(2rem, 4.5vw, var(--text-stat));
+          font-size: min(clamp(2rem, 4.5vw, var(--text-stat)), 21cqi);
           font-weight: var(--font-weight-bold);
           letter-spacing: 0;
           line-height: 0.95;
-          overflow-wrap: normal;
         }
 
         .pddp-metric-value--long {
           display: flex;
           flex-direction: column;
           gap: 0.18em;
-          font-size: clamp(1.25rem, 2.1vw, 2rem);
+          --metric-value-size: clamp(1.25rem, 2.1vw, 2rem);
+          font-size: min(var(--metric-value-size), max(1rem, 15cqi));
           line-height: 1.08;
+          overflow-wrap: anywhere;
         }
 
         .pddp-metric-value__line {
           display: block;
+        }
+
+        .pddp-metric-value:not(.pddp-metric-value--long) .pddp-metric-value__line {
           white-space: nowrap;
         }
 
@@ -607,7 +611,7 @@ function ProjectDeepDiveContent({ study }) {
 
         @media (max-width: 640px) {
           .pddp-metric-value--long {
-            font-size: clamp(1.05rem, 5.2vw, 1.45rem);
+            --metric-value-size: clamp(1.05rem, 5.2vw, 1.45rem);
           }
 
           .pddp-metrics-grid {
