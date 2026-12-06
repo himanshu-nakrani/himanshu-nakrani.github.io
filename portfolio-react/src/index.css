@@ -6123,10 +6123,14 @@ body[data-modal-open="true"] .back-to-top {
 }
 
 .nav-mobile-menu {
-  background: color-mix(in srgb, var(--color-bg) 95%, transparent) !important;
-  backdrop-filter: blur(24px) saturate(1.15);
+  background: color-mix(in srgb, var(--color-bg) 96%, transparent) !important;
   -webkit-backdrop-filter: blur(24px) saturate(1.15);
+  backdrop-filter: blur(24px) saturate(1.15);
   box-shadow: 0 18px 50px color-mix(in srgb, var(--color-bg) 55%, transparent), var(--shadow-md);
+}
+
+:root[data-design="instrument"] .nav-mobile-menu {
+  background: var(--color-bg) !important;
 }
 
 @media (max-width: 900px) {

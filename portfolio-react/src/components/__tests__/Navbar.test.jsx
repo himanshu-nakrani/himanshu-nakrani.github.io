@@ -95,9 +95,14 @@ describe('Navbar mobile menu', () => {
     await act(async () => toggle.click())
 
     const menu = host.querySelector('.nav-mobile-menu')
+    const list = host.querySelector('#mobile-nav-menu')
     expect(menu).not.toBeNull()
+    expect(list).not.toBeNull()
 
-    const style = window.getComputedStyle(menu)
+    // Outer glass panel keeps overflow: hidden so backdrop-filter stays intact
+    expect(menu.style.overflow).toBe('hidden')
+
+    const style = window.getComputedStyle(list)
     expect(style.overflowY).toBe('auto')
     expect(style.overflowX).toBe('hidden')
     expect(style.maxHeight).not.toBe('none')
