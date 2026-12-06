@@ -26,6 +26,7 @@ const mobileNavItems = [
 ]
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+const DESKTOP_MEDIA_QUERY = '(min-width: 769px)'
 
 export default function Navbar({ isDark, setIsDark, designMode, setDesignMode }) {
   const [open, setOpen] = useState(false)
@@ -76,13 +77,28 @@ export default function Navbar({ isDark, setIsDark, designMode, setDesignMode })
   useEffect(() => {
     if (!open) return undefined
 
+    const desktopQuery = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(DESKTOP_MEDIA_QUERY)
+      : null
+
+    if (desktopQuery?.matches) {
+      setOpen(false)
+      return undefined
+    }
+
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
-    requestAnimationFrame(() => {
+    const focusFrame = requestAnimationFrame(() => {
       const focusable = menuRef.current?.querySelectorAll(FOCUSABLE)
       focusable?.[0]?.focus()
     })
+
+    const handleDesktopChange = (event) => {
+      if (event?.matches ?? desktopQuery?.matches) {
+        setOpen(false)
+      }
+    }
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -105,8 +121,11 @@ export default function Navbar({ isDark, setIsDark, designMode, setDesignMode })
       }
     }
 
+    desktopQuery?.addEventListener?.('change', handleDesktopChange)
     document.addEventListener('keydown', handleKeyDown)
     return () => {
+      cancelAnimationFrame(focusFrame)
+      desktopQuery?.removeEventListener?.('change', handleDesktopChange)
       document.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = previousOverflow
     }
@@ -275,14 +294,16 @@ export default function Navbar({ isDark, setIsDark, designMode, setDesignMode })
                 marginTop: 10,
                 borderRadius: 16,
                 overflow: 'hidden',
+                padding: '12px 0',
                 position: 'relative',
               }}
             >
               <ul
                 id="mobile-nav-menu"
+                className="nav-mobile-menu-list"
                 role="list"
                 aria-label="Navigation links"
-                style={{ listStyle: 'none', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 4 }}
+                style={{ listStyle: 'none', padding: '0 14px', display: 'flex', flexDirection: 'column', gap: 4 }}
               >
                 {mobileNavItems.map((item) => {
                   const active = !item.isContact && isPageActive(item.label)
@@ -342,6 +363,17 @@ export default function Navbar({ isDark, setIsDark, designMode, setDesignMode })
         }
         .nav-mobile-menu {
           animation: nav-menu-enter 0.2s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+          -webkit-backdrop-filter: blur(24px) saturate(1.15);
+          backdrop-filter: blur(24px) saturate(1.15);
+        }
+        .nav-mobile-menu-list {
+          max-height: calc(100vh - 120px);
+          max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - 96px - max(12px, env(safe-area-inset-bottom)));
+          overflow-x: hidden;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          scroll-padding-block: 8px;
+          -webkit-overflow-scrolling: touch;
         }
         @keyframes nav-shell-enter {
           from { opacity: 0; transform: translateY(-10px); }
