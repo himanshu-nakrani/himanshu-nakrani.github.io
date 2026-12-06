@@ -1,5 +1,6 @@
 import { useLayoutEffect, useState } from 'react'
 
+import SEO from '../components/SEO'
 import { applyTheme, getPreferredTheme, THEME_STORAGE_KEY } from '../lib/theme'
 import { SkipLink } from './components/SkipLink'
 import Nav from './components/Nav'
@@ -51,6 +52,7 @@ export default function OnePager() {
 
   return (
     <div className="op">
+      <SEO />
       <SkipLink targetId="op-main-content" />
       <Nav isDark={isDark} onThemeChange={toggleTheme} />
 

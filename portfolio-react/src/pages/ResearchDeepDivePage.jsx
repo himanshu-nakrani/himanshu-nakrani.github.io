@@ -38,6 +38,11 @@ const backLinkStyle = {
 function NotFound() {
   return (
     <section className="mvp2-page">
+      <SEO
+        title="Research page not found | Himanshu Nakrani"
+        description="The research deep-dive you're looking for may have been moved or doesn't have a dedicated page yet."
+        noindex
+      />
       <div style={{ textAlign: 'center', padding: '4rem 1rem' }}>
         <p style={{
           fontSize: '0.72rem',

@@ -1,10 +1,16 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import PageHeader from '../components/PageHeader'
+import SEO from '../components/SEO'
 
 export default function NotFoundPage() {
   return (
     <section className="mvp2-page">
+      <SEO
+        title="Page not found | Himanshu Nakrani"
+        description="This page may have moved or the address may be incorrect."
+        noindex
+      />
       <PageHeader
         kicker="404"
         title="Page not found"
