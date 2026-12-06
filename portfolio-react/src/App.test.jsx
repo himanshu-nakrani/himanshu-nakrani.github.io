@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import { MotionGlobalConfig } from 'framer-motion'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -92,15 +93,22 @@ it('replaces the previous page title when navigating in-app to a 404 and restore
 })
 
 it('clears the 404 title and noindex when leaving for the standalone one-pager', async () => {
-  const main = await renderPath('/scout-missing-page')
-  await vi.waitFor(() => expect(main.querySelector('h1')?.textContent).toBe('Page not found'))
-  expect(robotsContent()).toBe('noindex')
+  const skipAnimations = MotionGlobalConfig.skipAnimations
+  MotionGlobalConfig.skipAnimations = true
 
-  await navigate('/minimal')
-  await vi.waitFor(() => {
-    expect(container.querySelector('#op-main-content')).not.toBeNull()
-    expect(robotsContent()).toBeUndefined()
-  })
-  expect(document.title).toBe('Himanshu Nakrani - AI Software Developer')
-  expect(canonicalHref()).toBe('https://www.himanshunakrani.me/minimal')
+  try {
+    const main = await renderPath('/scout-missing-page')
+    await vi.waitFor(() => expect(main.querySelector('h1')?.textContent).toBe('Page not found'))
+    expect(robotsContent()).toBe('noindex')
+
+    await navigate('/minimal')
+    await vi.waitFor(() => {
+      expect(container.querySelector('#op-main-content')).not.toBeNull()
+      expect(robotsContent()).toBeUndefined()
+    })
+    expect(document.title).toBe('Himanshu Nakrani - AI Software Developer')
+    expect(canonicalHref()).toBe('https://www.himanshunakrani.me/minimal')
+  } finally {
+    MotionGlobalConfig.skipAnimations = skipAnimations
+  }
 })
