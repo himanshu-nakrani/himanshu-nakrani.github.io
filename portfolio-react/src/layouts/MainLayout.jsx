@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import AmbientAtmosphere from '../components/AmbientAtmosphere'
@@ -10,6 +10,7 @@ import ScrollProgressRail from '../components/ScrollProgressRail'
 import CmdKHint from '../components/CmdKHint'
 import ContextualRouteTransition from '../components/ContextualRouteTransition'
 import RouteLoadingBar from '../components/RouteLoadingBar'
+import { DesignModeContext } from '../lib/designMode'
 import { installLinkPrefetching, warmPrimaryRoutes } from '../lib/routePrefetch'
 
 const CommandPalette = lazy(() => import('../components/CommandPalette'))
@@ -19,7 +20,6 @@ export default function MainLayout({ isDark, setIsDark, designMode, setDesignMod
   const location = useLocation()
   const [commandPaletteLoaded, setCommandPaletteLoaded] = useState(false)
   const toggleTheme = useCallback(() => setIsDark(!isDark), [isDark, setIsDark])
-  const outletContext = useMemo(() => ({ designMode }), [designMode])
 
   useEffect(() => {
     if (commandPaletteLoaded) return undefined
@@ -66,7 +66,9 @@ export default function MainLayout({ isDark, setIsDark, designMode, setDesignMod
 
           <main id="main-content" tabIndex={-1} style={{ outline: 'none' }}>
             <Suspense fallback={<RouteLoadingBar />}>
-              <ContextualRouteTransition context={outletContext} />
+              <DesignModeContext.Provider value={designMode}>
+                <ContextualRouteTransition />
+              </DesignModeContext.Provider>
             </Suspense>
           </main>
 
