@@ -18,6 +18,35 @@ export default function AgentForgeTopology() {
   return (
     <section className="signature-visual topology" aria-labelledby="topology-title">
       <header className="signature-visual__header"><div><span>Live topology</span><h2 id="topology-title">Agent Forge orchestration</h2></div><p>Inspect how a workflow moves from design to governed evaluation.</p></header>
+      <div className="topology__mobile">
+        <p className="topology__hint">Tap a step to inspect its role.</p>
+        <ol className="topology__steps" aria-label="Agent Forge workflow steps">
+          {nodes.map((node, index) => {
+            const isActive = active.id === node.id
+            const nextNodes = edges.filter(([from]) => from === node.id).map(([, to]) => byId[to])
+            return (
+              <li key={node.id} className={`topology__step${isActive ? ' is-active' : ''}`}>
+                <button
+                  type="button"
+                  className="topology__step-button"
+                  aria-pressed={isActive}
+                  aria-controls={`topology-step-${node.id}`}
+                  onClick={() => setActive(node)}
+                >
+                  <span className="topology__step-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                  <span>{node.label}</span>
+                  <span className="topology__step-indicator" aria-hidden="true">{isActive ? '✓' : '→'}</span>
+                </button>
+                <p id={`topology-step-${node.id}`} className="topology__step-detail" hidden={!isActive}>{node.detail}</p>
+                <p className="topology__handoff">
+                  <span>{nextNodes.length > 1 ? 'Branches to' : nextNodes.length ? 'Next' : 'Workflow complete'}</span>
+                  {nextNodes.length > 0 && <> {nextNodes.map(next => next.label).join(' + ')}</>}
+                </p>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
       <div className="topology__canvas">
         <svg viewBox="0 0 880 300" role="group" aria-label="Agent Forge system topology">
           {edges.map(([from,to], index) => { const a=byId[from]; const b=byId[to]; return <g key={`${from}-${to}`}><line className="topology__edge" x1={a.x} y1={a.y} x2={b.x} y2={b.y}/>{!reduceMotion && <motion.circle className="topology__pulse" r="4" initial={{cx:a.x,cy:a.y}} animate={{cx:[a.x,b.x],cy:[a.y,b.y],opacity:[0,1,0]}} transition={{duration:2.4,delay:index*.32,repeat:Infinity,ease:'linear'}}/>}</g> })}
