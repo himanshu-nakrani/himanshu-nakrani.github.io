@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { expect, it, vi } from 'vitest'
 import MainLayout from '../../layouts/MainLayout'
+import { DesignModeContext } from '../../lib/designMode'
 import HomePage from '../HomePage'
 
 function Layout({ initialMode }) {
@@ -67,6 +68,48 @@ it.each([
     expect(statement.textContent).toBe(heroCopy[nextMode].statement)
     expect(intro.textContent.replace(/\s+/g, ' ')).toContain(heroCopy[nextMode].intro)
     expect(route.classList.contains('is-fading')).toBe(false)
+  } finally {
+    act(() => root.unmount())
+    container.remove()
+    vi.unstubAllGlobals()
+  }
+})
+
+it.each(['classic', 'instrument'])('includes the visible work link text in the %s Home link names', async (designMode) => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+
+  try {
+    await act(async () => {
+      root.render(
+        <MotionConfig isStatic>
+          <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <DesignModeContext.Provider value={designMode}>
+              <HomePage />
+            </DesignModeContext.Provider>
+          </MemoryRouter>
+        </MotionConfig>,
+      )
+    })
+
+    const workLinks = [...container.querySelectorAll('a.hero-scroll-cue, a.home-bento__link')]
+    expect(workLinks.map(link => link.textContent.trim())).toEqual([
+      'Selected work', 'Read case study', 'View project', 'View project',
+      'Research deep dive', 'Full experience', 'Start a conversation',
+    ])
+
+    const mismatches = workLinks.flatMap(link => {
+      const text = link.textContent.trim()
+      const name = link.getAttribute('aria-labelledby')
+        ?.split(/\s+/).map(id => document.getElementById(id)?.textContent.trim()).join(' ')
+        || link.getAttribute('aria-label') || text
+      return name.toLowerCase().includes(text.toLowerCase()) ? [] : [
+        { href: link.getAttribute('href'), text, name },
+      ]
+    })
+
+    expect(mismatches).toEqual([])
   } finally {
     act(() => root.unmount())
     container.remove()
