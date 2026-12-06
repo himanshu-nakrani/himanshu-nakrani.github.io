@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Routes, useLocation, useNavigationType } from 'react-router-dom'
 import { DisplayLocationContext } from '../lib/displayLocation'
 import { prefetchRoute } from '../lib/routePrefetch'
@@ -19,9 +19,13 @@ export default function SmoothRoutes({ children }) {
   const location = useLocation()
   const navigationType = useNavigationType()
   const positions = useRef(new Map())
+  const pendingRestoration = useRef()
   const [display, setDisplay] = useState(() => ({ location, scrollPosition: undefined }))
   const displayLocation = display.location
   const [waiting, setWaiting] = useState(false)
+  const finishRestoration = useCallback((position) => {
+    if (pendingRestoration.current === position) pendingRestoration.current = undefined
+  }, [])
 
   useLayoutEffect(() => {
     if (!('scrollRestoration' in window.history)) return undefined
@@ -34,11 +38,12 @@ export default function SmoothRoutes({ children }) {
 
   useEffect(() => {
     const showLocation = () => {
-      positions.current.set(scrollKey(displayLocation), { top: window.scrollY, left: window.scrollX })
-      setDisplay({
-        location,
-        scrollPosition: navigationType === 'POP' ? positions.current.get(scrollKey(location)) : undefined,
-      })
+      if (!pendingRestoration.current) {
+        positions.current.set(scrollKey(displayLocation), { top: window.scrollY, left: window.scrollX })
+      }
+      const scrollPosition = navigationType === 'POP' ? positions.current.get(scrollKey(location)) : undefined
+      pendingRestoration.current = scrollPosition
+      setDisplay({ location, scrollPosition })
     }
 
     const samePage = location.pathname === displayLocation.pathname
@@ -69,7 +74,7 @@ export default function SmoothRoutes({ children }) {
   }, [displayLocation, location, navigationType])
 
   return (
-    <DisplayLocationContext.Provider value={display}>
+    <DisplayLocationContext.Provider value={{ ...display, finishRestoration }}>
       {waiting ? <RouteLoadingBar /> : null}
       <div key={shellKey(displayLocation.pathname)} className="shell-route shell-route--enter">
         <Routes location={displayLocation}>{children}</Routes>

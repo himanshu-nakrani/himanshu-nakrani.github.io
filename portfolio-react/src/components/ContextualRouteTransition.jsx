@@ -25,6 +25,7 @@ export default function ContextualRouteTransition() {
   const reduceMotion = usePrefersReducedMotion()
   const { pathname, hash, key } = display?.location ?? live
   const scrollPosition = display?.scrollPosition
+  const finishRestoration = display?.finishRestoration
   const outletRef = useRef(outlet)
   const [view, setView] = useState(() => ({ pathname, node: outlet }))
   const [shown, setShown] = useState(true)
@@ -33,7 +34,7 @@ export default function ContextualRouteTransition() {
 
   useLayoutEffect(() => {
     if (view.pathname !== pathname) return
-    if (scrollPosition) return restoreScrollPosition(scrollPosition)
+    if (scrollPosition) return restoreScrollPosition(scrollPosition, finishRestoration)
     if (!hash) {
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
       return
@@ -47,7 +48,7 @@ export default function ContextualRouteTransition() {
     )
     const top = target.getBoundingClientRect().top + window.scrollY - navbarHeight - 8
     window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' })
-  }, [hash, key, pathname, reduceMotion, scrollPosition, view.pathname])
+  }, [finishRestoration, hash, key, pathname, reduceMotion, scrollPosition, view.pathname])
 
   useEffect(() => {
     if (pathname === view.pathname) return undefined

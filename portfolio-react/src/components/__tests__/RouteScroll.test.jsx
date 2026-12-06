@@ -117,6 +117,15 @@ it.each([
     for (const resize of resizeCallbacks) resize()
     expect(scrollY).toBe(interrupt === 'navigation' ? 0 : interrupt ? 500 : 800)
     expect(resizeCallbacks.size).toBe(0)
+    if (interrupt === 'navigation') {
+      await act(async () => container.querySelectorAll('button')[1].click())
+      expect(scrollY).toBe(800)
+    } else if (interrupt) {
+      scrollY = 350
+      await act(async () => container.querySelectorAll('button')[0].click())
+      await act(async () => container.querySelectorAll('button')[1].click())
+      expect(scrollY).toBe(350)
+    }
   } finally {
     await act(async () => root.unmount())
     container.remove()

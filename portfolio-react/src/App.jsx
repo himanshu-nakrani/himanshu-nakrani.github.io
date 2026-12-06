@@ -69,14 +69,14 @@ function ResolvedPage({ routeKey }) {
 }
 
 function StandaloneScroll({ children }) {
-  const { location: { hash, key }, scrollPosition } = useDisplayRoute()
+  const { location: { hash, key }, scrollPosition, finishRestoration } = useDisplayRoute()
 
   useLayoutEffect(() => {
-    if (scrollPosition) return restoreScrollPosition(scrollPosition)
+    if (scrollPosition) return restoreScrollPosition(scrollPosition, finishRestoration)
     const target = hash && document.getElementById(hash.slice(1))
     if (target) target.scrollIntoView()
     else window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
-  }, [hash, key, scrollPosition])
+  }, [finishRestoration, hash, key, scrollPosition])
 
   return children
 }
