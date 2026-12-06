@@ -5207,6 +5207,10 @@ button.signal-index__card[aria-selected='true'] {
   .lab-layout {
     grid-template-columns: 1fr !important;
   }
+
+  .lab-module-panel:is([data-module-type="model"], [data-module-type="trace"]) {
+    min-width: 0;
+  }
 }
 
 /* Lab tab row — scrollable on desktop, grid on mobile */
@@ -5231,7 +5235,7 @@ button.signal-index__card[aria-selected='true'] {
 @media (max-width: 480px) {
   .trace-replay-steps {
     display: grid !important;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
     overflow-x: visible !important;
   }
   .trace-replay-steps button {
