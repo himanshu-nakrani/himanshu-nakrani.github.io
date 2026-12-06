@@ -20,6 +20,7 @@ export default function AgentForgeTopology() {
       <header className="signature-visual__header"><div><span>Live topology</span><h2 id="topology-title">Agent Forge orchestration</h2></div><p>Inspect how a workflow moves from design to governed evaluation.</p></header>
       <div className="topology__mobile">
         <p className="topology__hint">Tap a step to inspect its role.</p>
+        <p className="sr-only" aria-live="polite" aria-atomic="true">{active.label}: {active.detail}</p>
         <ol className="topology__steps" aria-label="Agent Forge workflow steps">
           {nodes.map((node, index) => {
             const isActive = active.id === node.id
