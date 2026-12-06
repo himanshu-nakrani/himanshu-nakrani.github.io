@@ -35,6 +35,18 @@ export default function ContextualRouteTransition({ context }) {
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
   }, [hash, pathname, view.pathname])
 
+  useLayoutEffect(() => {
+    if (!hash || view.pathname !== pathname) return
+    const target = document.getElementById(hash.slice(1))
+    if (!target) return
+    const navbarHeight = parseInt(
+      getComputedStyle(document.documentElement).getPropertyValue('--navbar-height') || '76',
+      10
+    )
+    const top = target.getBoundingClientRect().top + window.scrollY - navbarHeight - 8
+    window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' })
+  }, [hash, pathname, reduceMotion, view.pathname])
+
   useEffect(() => {
     if (pathname === view.pathname) return undefined
     if (reduceMotion) {
