@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState, useCallback, memo } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useCallback, memo } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
   buildHeatmapView,
@@ -49,6 +49,7 @@ export default function ContributionHeatmap({
   const [hasFocus, setHasFocus] = useState(false)
   const [selectedYear, setSelectedYear] = useState(null)
   const instructionsId = useId()
+  const scrollportRef = useRef(null)
   const reduceMotion = useReducedMotion()
   const LEVEL_BG = levelBackgrounds()
 
@@ -221,7 +222,7 @@ export default function ContributionHeatmap({
       )}
 
       {view && (
-        <div style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', paddingBottom: 4 }}>
+        <div ref={scrollportRef} style={{ overflowX: 'auto', WebkitOverflowScrolling: 'touch', paddingBottom: 4 }}>
           <span id={instructionsId} className="sr-only">Use the arrow keys to explore daily activity.</span>
           <div style={{
             display: 'inline-grid',
@@ -313,33 +314,11 @@ export default function ContributionHeatmap({
             </div>
 
             {tooltip && (
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  pointerEvents: 'none',
-                  left: 28 + 8 + tooltip.col * (CELL + GAP) + CELL / 2,
-                  top: 14 + 4 + tooltip.row * (CELL + GAP) - 8,
-                  transform: 'translate(-50%, -100%)',
-                  background: 'var(--color-bg, #0e0e1a)',
-                  border: '1px solid var(--border, var(--color-border))',
-                  borderRadius: 6,
-                  padding: '6px 9px',
-                  fontSize: '0.72rem',
-                  whiteSpace: 'nowrap',
-                  color: 'var(--text, var(--color-text))',
-                  zIndex: 5,
-                  boxShadow: '0 4px 18px rgba(0,0,0,0.35)',
-                }}
-              >
-                <strong style={{ color: 'var(--heatmap-accent, var(--color-accent))', fontFamily: 'var(--font-mono)' }}>
-                  {tooltip.day.count}
-                </strong>{' '}
-                {unit(tooltip.day.count)}
-                <span style={{ color: 'var(--text2, var(--color-text-muted))' }}>
-                  {' '}· {tooltip.day.formattedDate}
-                </span>
-              </div>
+              <HeatmapTooltip
+                {...tooltip}
+                scrollportRef={scrollportRef}
+                unitLabel={unit(tooltip.day.count)}
+              />
             )}
           </div>
         </div>
@@ -391,6 +370,71 @@ export default function ContributionHeatmap({
           100% { background-position: -200% 0; }
         }
       `}</style>
+    </div>
+  )
+}
+
+function HeatmapTooltip({ col, row, day, scrollportRef, unitLabel }) {
+  const tooltipRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const scrollport = scrollportRef.current
+    const tooltip = tooltipRef.current
+    const cell = scrollport.querySelector(`[data-col="${col}"][data-row="${row}"]`)
+    if (!cell) return
+
+    function positionTooltip() {
+      tooltip.style.maxWidth = `${scrollport.clientWidth}px`
+      const bounds = scrollport.getBoundingClientRect()
+      const anchor = cell.getBoundingClientRect()
+      const { width, height } = tooltip.getBoundingClientRect()
+      const gap = 8
+      const centered = anchor.left - bounds.left + (anchor.width - width) / 2
+      const above = anchor.top - bounds.top - height - gap
+      const below = anchor.bottom - bounds.top + gap
+      const left = Math.max(0, Math.min(centered, scrollport.clientWidth - width))
+      const top = Math.max(0, Math.min(above >= 0 ? above : below, scrollport.clientHeight - height))
+      tooltip.style.left = `${scrollport.scrollLeft + left}px`
+      tooltip.style.top = `${top}px`
+    }
+
+    positionTooltip()
+    scrollport.addEventListener('scroll', positionTooltip, { passive: true })
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(positionTooltip) : null
+    observer?.observe(scrollport)
+    observer?.observe(tooltip)
+    return () => {
+      scrollport.removeEventListener('scroll', positionTooltip)
+      observer?.disconnect()
+    }
+  }, [col, row, scrollportRef])
+
+  return (
+    <div
+      ref={tooltipRef}
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        pointerEvents: 'none',
+        width: 'max-content',
+        overflowWrap: 'anywhere',
+        background: 'var(--color-bg, #0e0e1a)',
+        border: '1px solid var(--border, var(--color-border))',
+        borderRadius: 6,
+        padding: '6px 9px',
+        fontSize: '0.72rem',
+        color: 'var(--text, var(--color-text))',
+        zIndex: 5,
+        boxShadow: '0 4px 18px rgba(0,0,0,0.35)',
+      }}
+    >
+      <strong style={{ color: 'var(--heatmap-accent, var(--color-accent))', fontFamily: 'var(--font-mono)' }}>
+        {day.count}
+      </strong>{' '}
+      {unitLabel}
+      <span style={{ color: 'var(--text2, var(--color-text-muted))' }}>
+        {' '}· {day.formattedDate}
+      </span>
     </div>
   )
 }

@@ -112,6 +112,41 @@ describe('GitHub contributions', () => {
     expect(track?.getAttribute('aria-label')).toBe('1 recent contribution events')
   })
 
+  it('keeps focus and hover tooltips inside the scrollport edges', async () => {
+    render(Promise.resolve(new Response(null, { status: 503 })))
+    await act(async () => {})
+
+    const calendar = host.querySelector('[aria-label="GitHub daily contribution heatmap"]')
+    const scrollport = calendar.parentElement.parentElement
+    const firstDay = calendar.querySelector('[tabindex="0"]')
+    const otherDay = calendar.querySelector('[data-col="1"][data-row="4"]')
+    Object.defineProperties(scrollport, { clientWidth: { value: 100 }, clientHeight: { value: 120 } })
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
+      if (this === scrollport) return new DOMRect(20, 30, 100, 120)
+      if (this === firstDay) return new DOMRect(23, 48, 11, 11)
+      if (this === otherDay) return new DOMRect(108, 90, 11, 11)
+      return new DOMRect(0, 0, 80, 26)
+    })
+
+    try {
+      const tooltip = () => calendar.parentElement.querySelector('div[aria-hidden="true"]')
+      act(() => firstDay.focus())
+      expect([tooltip().style.left, tooltip().style.top]).toEqual(['0px', '37px'])
+
+      act(() => otherDay.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })))
+      expect([tooltip().style.left, tooltip().style.top]).toEqual(['20px', '26px'])
+
+      act(() => {
+        scrollport.scrollLeft = 12
+        scrollport.dispatchEvent(new Event('scroll'))
+      })
+      expect(tooltip().style.left).toBe('32px')
+    } finally {
+      act(() => firstDay.blur())
+      rect.mockRestore()
+    }
+  })
+
   it('shows the snapshot first, then shares one live refresh between the heatmap and stream', async () => {
     const live = Promise.withResolvers()
     const fetch = render(live.promise)
