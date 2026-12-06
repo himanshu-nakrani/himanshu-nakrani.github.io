@@ -1,6 +1,6 @@
-import { useState, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Activity, Bot, Search, Brain, ArrowRight } from 'lucide-react'
 import SEO from '../components/SEO'
 import TraceReplay from '../components/TraceReplay'
@@ -43,8 +43,21 @@ function relatedLabel(mod) {
 
 /* ─── Page ──────────────────────────────────────────────── */
 export default function LabPage() {
+  const { hash, key, search } = useLocation()
+  const requestedId = new URLSearchParams(search).get('module')
+  const requestedModule = demoLabModules.find(module => module.id === requestedId)
+  return <LabContent key={key} hash={hash} requestedModule={requestedModule} />
+}
+
+function LabContent({ hash, requestedModule }) {
   const reduceMotion = useReducedMotion()
-  const [activeModuleId, setActiveModuleId] = useState(demoLabModules[0]?.id || null)
+  const [activeModuleId, setActiveModuleId] = useState(requestedModule?.id ?? demoLabModules[0]?.id)
+  const modulesSection = useRef(null)
+
+  useEffect(() => {
+    if (requestedModule) modulesSection.current?.scrollIntoView()
+    else if (!hash) window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [hash, requestedModule])
 
   const activeModule = useMemo(
     () => demoLabModules.find(m => m.id === activeModuleId) || demoLabModules[0],
@@ -111,7 +124,7 @@ export default function LabPage() {
       </motion.section>
 
       {/* ── Module selector (tab row) ────────────────────── */}
-      <section className="editorial-section section-hairline">
+      <section id="lab-modules" ref={modulesSection} className="editorial-section section-hairline">
         <p className="editorial-kicker">[ 03 ] · Modules</p>
         <h2 className="editorial-section-title">Interactive walkthroughs</h2>
 

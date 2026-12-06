@@ -280,7 +280,7 @@ function ResearchDeepDiveContent({ item }) {
       {item.demoModuleId && (
         <div style={{ marginBottom: '2.5rem' }}>
           <Link
-            to="/lab"
+            to={`/lab?module=${encodeURIComponent(item.demoModuleId)}`}
             style={{
               display: 'flex',
               alignItems: 'center',
