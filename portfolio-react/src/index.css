@@ -6548,6 +6548,7 @@ body[data-modal-open="true"] .back-to-top {
 .signature-visual__header p { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); line-height: var(--line-height-relaxed); max-width: 52rem; }
 
 /* Agent Forge Topology */
+.topology__mobile { display: none; }
 .topology__canvas { width: 100%; max-width: 900px; margin: 0 auto 1.5rem; }
 .topology__canvas svg { display: block; width: 100%; height: auto; }
 .topology__edge { stroke: var(--color-border); stroke-width: 1.2; }
@@ -6561,6 +6562,25 @@ body[data-modal-open="true"] .back-to-top {
 .topology__detail { padding: 1.1rem 1.35rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; }
 .topology__detail span { display: block; font-size: 0.72rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-accent); margin-bottom: 0.35rem; font-family: var(--font-mono); }
 .topology__detail p { margin: 0; font-size: var(--text-sm); color: var(--color-text-muted); line-height: var(--line-height-relaxed); }
+
+@media (max-width: 639px) {
+  .topology .signature-visual__header > div { flex-direction: column; gap: 0.5rem; }
+  .topology .signature-visual__header { margin-bottom: 1.25rem; }
+  .topology__canvas, .topology__detail { display: none; }
+  .topology__mobile { display: block; }
+  .topology__hint { margin: 0 0 0.75rem; color: var(--color-text-muted); font-size: var(--text-sm); }
+  .topology__steps { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+  .topology__step { border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); overflow: hidden; }
+  .topology__step.is-active { border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface)); }
+  .topology__step-button { display: grid; grid-template-columns: 1.75rem 1fr 1rem; align-items: center; gap: 0.5rem; width: 100%; min-height: 52px; padding: 0.75rem; border: 0; background: transparent; color: var(--color-text); font: inherit; font-size: 0.9375rem; font-weight: 600; line-height: 1.4; text-align: left; cursor: pointer; }
+  .topology__step-button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -4px; border-radius: 10px; }
+  .topology__step-index { font-family: var(--font-mono); font-size: 0.75rem; color: var(--color-text-muted); }
+  .topology__step-indicator { color: var(--color-text-muted); font-size: 1.125rem; text-align: center; }
+  .topology__step.is-active .topology__step-index, .topology__step.is-active .topology__step-indicator { color: var(--color-accent); }
+  .topology__step-detail { margin: 0 0.75rem 0.65rem 3rem; color: var(--color-text-muted); font-size: var(--text-sm); line-height: var(--line-height-relaxed); }
+  .topology__handoff { margin: 0 0.75rem 0.75rem 3rem; color: var(--color-text-muted); font-size: 0.75rem; line-height: 1.6; }
+  .topology__handoff > span { font-weight: 600; }
+}
 
 /* Career Constellation */
 .constellation svg { display: block; width: 100%; max-width: 760px; margin: 0 auto 1.5rem; height: auto; }
@@ -6781,4 +6801,3 @@ label .btn {
     transform: none;
   }
 }
-
