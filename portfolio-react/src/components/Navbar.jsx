@@ -26,6 +26,7 @@ const mobileNavItems = [
 ]
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+const DESKTOP_MEDIA_QUERY = '(min-width: 769px)'
 
 export default function Navbar({ isDark, setIsDark, designMode, setDesignMode }) {
   const [open, setOpen] = useState(false)
@@ -76,13 +77,28 @@ export default function Navbar({ isDark, setIsDark, designMode, setDesignMode })
   useEffect(() => {
     if (!open) return undefined
 
+    const desktopQuery = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+      ? window.matchMedia(DESKTOP_MEDIA_QUERY)
+      : null
+
+    if (desktopQuery?.matches) {
+      setOpen(false)
+      return undefined
+    }
+
     const previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
 
-    requestAnimationFrame(() => {
+    const focusFrame = requestAnimationFrame(() => {
       const focusable = menuRef.current?.querySelectorAll(FOCUSABLE)
       focusable?.[0]?.focus()
     })
+
+    const handleDesktopChange = (event) => {
+      if (event?.matches ?? desktopQuery?.matches) {
+        setOpen(false)
+      }
+    }
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -105,8 +121,11 @@ export default function Navbar({ isDark, setIsDark, designMode, setDesignMode })
       }
     }
 
+    desktopQuery?.addEventListener?.('change', handleDesktopChange)
     document.addEventListener('keydown', handleKeyDown)
     return () => {
+      cancelAnimationFrame(focusFrame)
+      desktopQuery?.removeEventListener?.('change', handleDesktopChange)
       document.removeEventListener('keydown', handleKeyDown)
       document.body.style.overflow = previousOverflow
     }
@@ -274,7 +293,6 @@ export default function Navbar({ isDark, setIsDark, designMode, setDesignMode })
               style={{
                 marginTop: 10,
                 borderRadius: 16,
-                overflow: 'hidden',
                 position: 'relative',
               }}
             >
@@ -342,6 +360,12 @@ export default function Navbar({ isDark, setIsDark, designMode, setDesignMode })
         }
         .nav-mobile-menu {
           animation: nav-menu-enter 0.2s cubic-bezier(0.25, 0.1, 0.25, 1) both;
+          max-height: calc(100vh - 96px);
+          max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - 72px - max(12px, env(safe-area-inset-bottom)));
+          overflow-x: hidden;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          -webkit-overflow-scrolling: touch;
         }
         @keyframes nav-shell-enter {
           from { opacity: 0; transform: translateY(-10px); }
