@@ -43,7 +43,8 @@ it('limits the open menu to the dynamic viewport below the fixed header and perm
 
   expect(menuStyle.overflowY).toBe('auto')
   expect(menuStyle.maxHeight).toBe(`calc(100dvh - ${menuStyle.top})`)
-  expect(menuStyle.overscrollBehavior).toBe('contain')
+  expect(menuStyle.overscrollBehaviorY).toBe('contain')
+  expect(menuStyle.overscrollBehaviorX || 'auto').toBe('auto')
 })
 
 it('restores focus to the disclosure button when Escape closes a menu link', () => {
