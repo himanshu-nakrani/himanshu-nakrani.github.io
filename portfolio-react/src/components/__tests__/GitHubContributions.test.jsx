@@ -56,6 +56,16 @@ describe('GitHub contributions', () => {
     expect(host.textContent).toContain('Updated through 2026-07-23')
   }
 
+  it('puts the named contribution track in the keyboard tab order', async () => {
+    render(Promise.resolve(new Response(null, { status: 503 })))
+    await act(async () => {})
+
+    const track = host.querySelector('.activity-stream__track')
+    expect(track?.tabIndex).toBe(0)
+    expect(track?.getAttribute('role')).toBe('region')
+    expect(track?.getAttribute('aria-label')).toBe('1 recent contribution events')
+  })
+
   it('shows the snapshot first, then shares one live refresh between the heatmap and stream', async () => {
     const live = Promise.withResolvers()
     const fetch = render(live.promise)
