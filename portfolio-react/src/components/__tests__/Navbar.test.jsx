@@ -85,6 +85,27 @@ it('uses overflow-safe centering for the scrollable navigation links', async () 
   expect(getComputedStyle(list.lastElementChild).marginInlineEnd).toBe('auto')
 })
 
+describe.each(['/', '/#contact'])('Navbar Contact link at %s', (path) => {
+  it('does not mark the desktop CTA as the current page', async () => {
+    await renderNavbar([path])
+
+    const contact = host.querySelector('.nav-desktop a[href="/#contact"]')
+    expect(contact.getAttribute('aria-current')).toBeNull()
+    expect(contact.classList.contains('active')).toBe(false)
+  })
+
+  it('does not mark the mobile CTA as the current page', async () => {
+    const { mql } = createDesktopMediaQueryMock(false)
+    mockMatchMedia(mql)
+    await renderNavbar([path])
+    await act(async () => host.querySelector('.nav-mobile-btn').click())
+
+    const contact = host.querySelector('#mobile-nav-menu a[href="/#contact"]')
+    expect(contact.getAttribute('aria-current')).toBeNull()
+    expect(contact.classList.contains('active')).toBe(false)
+  })
+})
+
 describe('Navbar mobile menu', () => {
   it('makes the open mobile menu vertically scrollable within a viewport max-height', async () => {
     const { mql } = createDesktopMediaQueryMock(false)
