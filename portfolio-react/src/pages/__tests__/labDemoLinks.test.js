@@ -42,6 +42,11 @@ describe('Lab demo links', () => {
     expectSelected('/lab?module=agent-run-viewer', 'agent-run-viewer')
   })
 
+  it.each(['Metrics', 'Artifacts'])('uses the readable text token for the %s label', (label) => {
+    const html = renderRoute('/lab?module=model-training-panel')
+    expect(html).toMatch(new RegExp(`<div style="[^"]*;color:var\\(--color-text-muted\\);[^"]*">${label}</div>`))
+  })
+
   it.each(['/lab', '/lab?module=not-a-demo'])('%s selects the default demo', (path) => {
     expectSelected(path, 'alpha-trace-replay')
   })
