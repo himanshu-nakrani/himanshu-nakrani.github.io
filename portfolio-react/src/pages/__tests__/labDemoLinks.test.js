@@ -44,6 +44,12 @@ describe('Lab demo links', () => {
     expectSelected('/lab?module=agent-run-viewer', 'agent-run-viewer')
   })
 
+  it.each(['llama-3b-reasoning', 'tinymathreason-1b'])('shows the Lab module title in the %s research hero', (slug) => {
+    const html = renderRoute(`/research/${slug}`)
+    const hero = html.match(/<header class="article-hero">.*?<\/header>/s)?.[0]
+    expect(hero).toContain('Lab module · Model Training Panel')
+  })
+
   it.each(['Metrics', 'Artifacts'])('uses the readable text token for the %s label', (label) => {
     const html = renderRoute('/lab?module=model-training-panel')
     expect(html).toMatch(new RegExp(`<div style="[^"]*;color:var\\(--color-text-muted\\);[^"]*">${label}</div>`))

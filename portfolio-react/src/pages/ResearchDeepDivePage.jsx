@@ -5,7 +5,7 @@ import { ArrowLeft, ExternalLink } from 'lucide-react'
 import SEO from '../components/SEO'
 import CountValue from '../components/CountValue'
 import TechnicalArchitectureMap from '../components/TechnicalArchitectureMap'
-import { researchDeepDives } from '../data'
+import { demoLabModules, researchDeepDives } from '../data'
 
 /* ─── Shared style fragments ────────────────────────────── */
 const sectionLabel = {
@@ -103,6 +103,7 @@ export default function ResearchDeepDivePage() {
 function ResearchDeepDiveContent({ item }) {
   const reduceMotion = useReducedMotion()
   const [activeStage, setActiveStage] = useState(item.pipeline?.[0]?.id || null)
+  const demoModule = demoLabModules.find(({ id }) => id === item.demoModuleId)
 
   // Single page-level reveal — no per-block stagger
   const pageReveal = reduceMotion
@@ -133,7 +134,7 @@ function ResearchDeepDiveContent({ item }) {
 
         <div className="editorial-meta-line">
           <span>{item.badge || 'Research'}</span>
-          {item.demoModuleId && <span>Lab module · {item.demoModuleId}</span>}
+          {demoModule && <span>Lab module · {demoModule.title}</span>}
         </div>
 
         <p className="article-summary">{item.summary}</p>
