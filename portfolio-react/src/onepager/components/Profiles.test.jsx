@@ -23,3 +23,21 @@ it('makes the GitHub contribution heatmap a named keyboard stop', () => {
     vi.unstubAllGlobals()
   }
 })
+
+it('removes the heatmap keyboard stop when the image fails to load', () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+
+  try {
+    act(() => root.render(<Profiles />))
+
+    const heatmap = host.querySelector('[role="region"][aria-label="GitHub contribution heatmap"]')
+    act(() => { heatmap.querySelector('img').dispatchEvent(new Event('error')) })
+    expect(heatmap.hidden).toBe(true)
+  } finally {
+    act(() => root.unmount())
+    host.remove()
+    vi.unstubAllGlobals()
+  }
+})

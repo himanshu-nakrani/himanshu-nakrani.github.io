@@ -67,7 +67,7 @@ export default function Profiles() {
                   alt="GitHub contribution heatmap for himanshu-nakrani"
                   loading="lazy"
                   style={{ width: '100%', minWidth: 420, height: 'auto', display: 'block' }}
-                  onError={(e) => { e.currentTarget.style.display = 'none' }}
+                  onError={(e) => { e.currentTarget.parentElement.hidden = true }}
                 />
               </div>
             </div>
