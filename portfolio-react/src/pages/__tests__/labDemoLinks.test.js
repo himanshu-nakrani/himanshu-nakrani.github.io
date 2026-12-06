@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { Window } from 'happy-dom'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -44,5 +46,25 @@ describe('Lab demo links', () => {
 
   it.each(['/lab', '/lab?module=not-a-demo'])('%s selects the default demo', (path) => {
     expectSelected(path, 'alpha-trace-replay')
+  })
+})
+
+describe('Lab module sizing', () => {
+  const css = readFileSync(new URL('../../index.css', import.meta.url), 'utf8')
+
+  it.each([
+    ['model-training-panel', 390, '0'],
+    ['alpha-trace-replay', 320, '0'],
+    ['model-training-panel', 1440, ''],
+    ['alpha-trace-replay', 1440, ''],
+  ])('gives %s the expected grid-item minimum width at %ipx', async (moduleId, width, minWidth) => {
+    const window = new Window({ width })
+    try {
+      window.document.body.innerHTML = `<style>${css}</style>${renderRoute(`/lab?module=${moduleId}`)}`
+      const panel = window.document.getElementById(`lab-panel-${moduleId}`)
+      expect(window.getComputedStyle(panel).minWidth).toBe(minWidth)
+    } finally {
+      await window.happyDOM.close()
+    }
   })
 })
