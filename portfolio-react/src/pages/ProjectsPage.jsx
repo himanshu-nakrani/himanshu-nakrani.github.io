@@ -401,7 +401,7 @@ function ProjectsListing({ target }) {
                   </button>
                 )}
               </label>
-              <span className="editorial-chip" role="status" aria-live="polite">{setDescription}</span>
+              <span className="editorial-chip" role="status" aria-live="polite" style={{ overflowWrap: 'anywhere' }}>{setDescription}</span>
             </div>
 
             <div style={{ display: 'grid', gap: '0.75rem', marginTop: '1rem' }}>
