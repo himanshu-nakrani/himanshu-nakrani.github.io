@@ -6859,7 +6859,7 @@ body[data-modal-open="true"] .back-to-top {
 }
 
 .hero-pill:hover,
-.editorial-chip:hover {
+.editorial-chip:hover:where(:not(.editorial-chip--status)) {
   border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
   color: var(--color-text);
 }

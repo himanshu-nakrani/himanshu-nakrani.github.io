@@ -4,9 +4,20 @@ import postcss from 'postcss'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { expect, it } from 'vitest'
+import { expect, it, vi } from 'vitest'
 import { technicalCaseStudies } from '../../data'
 import ProjectDeepDivePage from '../../pages/ProjectDeepDivePage.jsx'
+
+vi.mock('../../data', async (importOriginal) => {
+  const data = await importOriginal()
+  return {
+    ...data,
+    technicalCaseStudies: [
+      ...data.technicalCaseStudies,
+      { ...data.technicalCaseStudies[0], slug: 'research-status-fixture', status: 'Research' },
+    ],
+  }
+})
 
 const styles = postcss.parse(readFileSync(new URL('../../index.css', import.meta.url), 'utf8'))
 const tokens = postcss.parse(readFileSync(new URL('../tokens.css', import.meta.url), 'utf8'))
