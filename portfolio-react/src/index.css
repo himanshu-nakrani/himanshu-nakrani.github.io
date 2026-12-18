@@ -997,7 +997,6 @@ section[id] {
 :root[data-design="instrument"] .glass-card,
 :root[data-design="instrument"] .interactive-card,
 :root[data-design="instrument"] .editorial-card,
-:root[data-design="instrument"] .kaggle-work-card,
 :root[data-design="instrument"] .mos__card {
   border-radius: 4px;
   background:
@@ -3109,14 +3108,12 @@ button.signal-index__card[aria-selected='true'] {
 .home-bento-pipeline__stage:nth-child(5)::before { animation-delay: 0.52s; }
 
 .project-card--featured,
-.profile-ledger-row--featured,
 .lab-module-panel {
   position: relative;
   isolation: isolate;
 }
 
 .project-card--featured::before,
-.profile-ledger-row.profile-ledger-row--featured::before,
 .lab-module-panel::before {
   content: '';
   position: absolute;

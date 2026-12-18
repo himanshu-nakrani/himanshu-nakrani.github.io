@@ -34,10 +34,25 @@
 
 .profile-ledger-row--featured {
   grid-column: 1 / -1;
+  isolation: isolate;
 }
 
 .profile-ledger-row::before {
   content: none;
+}
+
+.profile-ledger-row.profile-ledger-row--featured::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-accent) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 16%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 46%);
+  opacity: 0.65;
 }
 
 .profile-card__head {
@@ -82,21 +97,6 @@
 .profile-card__open:hover,
 .profile-card__open:focus-visible {
   color: var(--profile-platform-color);
-}
-
-.profile-ledger-summary {
-  max-width: 46ch;
-  margin: 0.55rem 0 0;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  line-height: 1.55;
-}
-
-.profile-focus-list {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: 0.4rem;
 }
 
 .profile-focus-chip {
@@ -382,6 +382,14 @@
     border-color var(--motion-duration-base) var(--motion-ease);
 }
 
+:root[data-design="instrument"] .kaggle-work-card {
+  border-radius: 4px;
+  background:
+    linear-gradient(180deg, var(--color-surface), color-mix(in srgb, var(--color-surface-raised) 38%, var(--color-surface)));
+  border-color: var(--color-border);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-bg) 55%, transparent);
+}
+
 .kaggle-work-card:hover,
 .kaggle-work-card:focus-visible {
   transform: translateY(-3px);
@@ -540,18 +548,80 @@
 }
 
 /* Live Contribution Stream */
-.activity-stream__track { position: relative; display: flex; align-items: center; gap: 6px; padding: 1.5rem 1rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; margin-bottom: 1rem; overflow-x: auto; }
-.activity-stream__line { position: absolute; left: 1rem; right: 1rem; height: 1px; background: var(--color-border); }
-.activity-stream__event { position: relative; width: var(--event-size); height: var(--event-size); border-radius: 50%; flex-shrink: 0; }
-.activity-stream__event.is-github { background: #6e5494; }
-.activity-stream__event.is-leetcode { background: var(--color-accent); }
-.activity-stream__empty { text-align: center; padding: 2rem; color: var(--color-text-subtle); font-size: var(--text-sm); }
-.activity-stream__legend { display: flex; align-items: center; justify-content: space-between; font-size: 0.72rem; color: var(--color-text-subtle); }
-.activity-stream__legend span { display: flex; align-items: center; gap: 0.45rem; }
-.activity-stream__legend i { width: 10px; height: 10px; border-radius: 50%; }
-.activity-stream__legend .is-github { background: #6e5494; }
-.activity-stream__legend .is-leetcode { background: var(--color-accent); }
+.activity-stream__track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1.5rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  overflow-x: auto;
+}
+
+.activity-stream__line {
+  position: absolute;
+  left: 1rem;
+  right: 1rem;
+  height: 1px;
+  background: var(--color-border);
+}
+
+.activity-stream__event {
+  position: relative;
+  width: var(--event-size);
+  height: var(--event-size);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.activity-stream__event.is-github {
+  background: #6e5494;
+}
+
+.activity-stream__event.is-leetcode {
+  background: var(--color-accent);
+}
+
+.activity-stream__empty {
+  text-align: center;
+  padding: 2rem;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.activity-stream__legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--color-text-subtle);
+}
+
+.activity-stream__legend span {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.activity-stream__legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.activity-stream__legend .is-github {
+  background: #6e5494;
+}
+
+.activity-stream__legend .is-leetcode {
+  background: var(--color-accent);
+}
 
 @media (max-width: 768px) {
-  .activity-stream__track { padding: 1rem 0.75rem; }
+  .activity-stream__track {
+    padding: 1rem 0.75rem;
+  }
 }
