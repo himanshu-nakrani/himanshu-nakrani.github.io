@@ -91,3 +91,35 @@ it.each([
     vi.unstubAllGlobals()
   }
 })
+
+it('does not run a command on a repeated Enter keydown in the input', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const skipAnimations = MotionGlobalConfig.skipAnimations
+  MotionGlobalConfig.skipAnimations = true
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+
+  try {
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={['/research']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <CommandPalette initiallyOpen />
+        </MemoryRouter>,
+      )
+    })
+
+    const input = host.querySelector('[role="combobox"]')
+    const enter = (repeat) => new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, repeat })
+
+    await act(async () => input.dispatchEvent(enter(true)))
+    expect(host.querySelector('[role="dialog"]')).not.toBeNull()
+
+    await act(async () => input.dispatchEvent(enter(false)))
+    expect(host.querySelector('[role="dialog"]')).toBeNull()
+  } finally {
+    await act(async () => root.unmount())
+    host.remove()
+    MotionGlobalConfig.skipAnimations = skipAnimations
+    vi.unstubAllGlobals()
+  }
+})

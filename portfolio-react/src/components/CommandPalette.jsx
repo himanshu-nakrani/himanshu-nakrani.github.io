@@ -282,6 +282,7 @@ export default function CommandPalette({ toggleTheme, initiallyOpen = false }) {
         setSelectedIndex((prev) => Math.max(prev - 1, 0))
       } else if (e.key === 'Enter' && e.target === inputRef.current) {
         e.preventDefault()
+        if (e.repeat) return
         const item = filteredItems[selectedIndex]
         if (item) {
           executeAction(item)
