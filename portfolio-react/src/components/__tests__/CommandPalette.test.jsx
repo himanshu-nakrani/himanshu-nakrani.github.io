@@ -49,3 +49,45 @@ it('only references an active option when the option exists', async () => {
     vi.unstubAllGlobals()
   }
 })
+
+it.each([
+  ['header', 'projects', 'button[aria-label="Clear search"]'],
+  ['empty state', 'no-matching-command-xyz', '[role="listbox"] button'],
+])('lets the browser activate the %s Clear search button with Enter', async (_, query, selector) => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const skipAnimations = MotionGlobalConfig.skipAnimations
+  MotionGlobalConfig.skipAnimations = true
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+
+  try {
+    await act(async () => {
+      root.render(
+        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <CommandPalette initiallyOpen />
+        </MemoryRouter>,
+      )
+    })
+
+    const input = host.querySelector('[role="combobox"]')
+    await act(async () => {
+      const { set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')
+      set.call(input, query)
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+
+    const button = host.querySelector(selector)
+    button.focus()
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+
+    await act(async () => button.dispatchEvent(enter))
+
+    expect(enter.defaultPrevented).toBe(false)
+    expect(host.querySelector('[role="dialog"]')).not.toBeNull()
+  } finally {
+    await act(async () => root.unmount())
+    host.remove()
+    MotionGlobalConfig.skipAnimations = skipAnimations
+    vi.unstubAllGlobals()
+  }
+})
