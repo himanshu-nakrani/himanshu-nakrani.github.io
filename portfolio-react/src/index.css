@@ -4694,6 +4694,11 @@ button.signal-index__card[aria-selected='true'] {
   padding: 1.25rem 1.25rem 1.5rem;
 }
 
+.trace-detail:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
 .trace-detail__header {
   display: flex;
   align-items: center;
