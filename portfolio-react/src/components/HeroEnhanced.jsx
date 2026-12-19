@@ -11,7 +11,7 @@ import CountValue from './CountValue'
 
 const stats = [
   { num: '3+',  label: 'Years exp.',   detail: 'Intern → Emerging Lead',  link: '/experience' },
-  { num: ALPHA_COPILOT.businessUnits, label: 'Biz units', detail: `${ALPHA_COPILOT.totalUsers} total users`, link: '#projects' },
+  { num: ALPHA_COPILOT.businessUnits, label: 'Biz units', detail: `${ALPHA_COPILOT.totalUsers} total users`, link: '#highlights' },
   { num: '75%', label: 'Latency cut',  detail: 'average response time',   link: '/lab' },
   { num: '2',   label: 'Publications', detail: 'IEEE peer-reviewed',      link: '/research' },
 ]
