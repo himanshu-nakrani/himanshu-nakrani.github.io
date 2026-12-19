@@ -8,6 +8,7 @@ import { GITHUB_REPO_COUNT, LEETCODE_STATS } from '../data/stats'
 import SEO from '../components/SEO'
 import CountValue from '../components/CountValue'
 import LiveContributionStream from '../components/LiveContributionStream'
+import './ProfilesPage.css'
 
 const kaggleVoteTotal = kagglePinned.reduce((total, item) => total + item.votes, 0)
 
