@@ -220,7 +220,7 @@ function LedgerRow({ row }) {
           className="profile-card__open"
           href={row.href}
           target="_blank"
-          aria-label={`Open ${row.name} profile`}
+          aria-label={`${row.handle} — ${row.name} profile (opens in new tab)`}
         >
           {row.handle}
           <ExternalLink size={14} strokeWidth={1.8} aria-hidden="true" />
