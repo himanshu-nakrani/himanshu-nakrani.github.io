@@ -3655,6 +3655,14 @@ button.signal-index__card[aria-selected='true'] {
   color: var(--color-accent-strong);
 }
 
+.editorial-chip.editorial-chip--status {
+  color: var(--color-accent);
+}
+
+:where(:root:not([data-theme="dark"], [data-design="instrument"])) .editorial-chip.editorial-chip--status {
+  color: var(--color-text-muted);
+}
+
 .editorial-grid-2 {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
@@ -6675,7 +6683,7 @@ body[data-modal-open="true"] .back-to-top {
 }
 
 .hero-pill:hover,
-.editorial-chip:hover {
+.editorial-chip:hover:where(:not(.editorial-chip--status)) {
   border-color: color-mix(in srgb, var(--color-accent) 55%, var(--color-border));
   color: var(--color-text);
 }
