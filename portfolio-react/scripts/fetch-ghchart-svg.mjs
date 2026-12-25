@@ -10,6 +10,7 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs'
 import { dirname, join } from 'path'
 import { fileURLToPath } from 'url'
+import { sanitizeGhchartSvg } from './sanitize-svg.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const PUBLIC_DIR = join(__dirname, '..', 'public')
@@ -29,7 +30,7 @@ export function rewriteGhchartForDarkUi(svg) {
 function normalizeCommittedSvg() {
   if (!existsSync(SVG_OUT)) return false
   const existing = readFileSync(SVG_OUT, 'utf8')
-  const rewritten = rewriteGhchartForDarkUi(existing)
+  const rewritten = sanitizeGhchartSvg(rewriteGhchartForDarkUi(existing))
   if (rewritten !== existing) writeFileSync(SVG_OUT, rewritten, 'utf8')
   return true
 }
@@ -37,7 +38,7 @@ function normalizeCommittedSvg() {
 async function fetchSvg() {
   const res = await fetch(SVG_URL, { signal: AbortSignal.timeout(TIMEOUT_MS) })
   if (!res.ok) throw new Error(`ghchart SVG fetch failed: ${res.status}`)
-  const svg = rewriteGhchartForDarkUi(await res.text())
+  const svg = sanitizeGhchartSvg(rewriteGhchartForDarkUi(await res.text()))
   writeFileSync(SVG_OUT, svg, 'utf8')
   console.log('Wrote', SVG_OUT)
 }

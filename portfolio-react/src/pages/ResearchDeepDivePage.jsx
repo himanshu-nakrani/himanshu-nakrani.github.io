@@ -5,7 +5,7 @@ import { ArrowLeft, ExternalLink } from 'lucide-react'
 import SEO from '../components/SEO'
 import CountValue from '../components/CountValue'
 import TechnicalArchitectureMap from '../components/TechnicalArchitectureMap'
-import { researchDeepDives } from '../data'
+import { demoLabModules, researchDeepDives } from '../data'
 
 /* ─── Shared style fragments ────────────────────────────── */
 const sectionLabel = {
@@ -38,6 +38,11 @@ const backLinkStyle = {
 function NotFound() {
   return (
     <section className="mvp2-page">
+      <SEO
+        title="Research page not found | Himanshu Nakrani"
+        description="The research deep-dive you're looking for may have been moved or doesn't have a dedicated page yet."
+        noindex
+      />
       <div style={{ textAlign: 'center', padding: '4rem 1rem' }}>
         <p style={{
           fontSize: '0.72rem',
@@ -98,6 +103,7 @@ export default function ResearchDeepDivePage() {
 function ResearchDeepDiveContent({ item }) {
   const reduceMotion = useReducedMotion()
   const [activeStage, setActiveStage] = useState(item.pipeline?.[0]?.id || null)
+  const demoModule = demoLabModules.find(({ id }) => id === item.demoModuleId)
 
   // Single page-level reveal — no per-block stagger
   const pageReveal = reduceMotion
@@ -128,7 +134,7 @@ function ResearchDeepDiveContent({ item }) {
 
         <div className="editorial-meta-line">
           <span>{item.badge || 'Research'}</span>
-          {item.demoModuleId && <span>Lab module · {item.demoModuleId}</span>}
+          {demoModule && <span>Lab module · {demoModule.title}</span>}
         </div>
 
         <p className="article-summary">{item.summary}</p>
@@ -151,12 +157,13 @@ function ResearchDeepDiveContent({ item }) {
               style={{ padding: '1rem 1.1rem', display: 'flex', flexDirection: 'column', gap: '0.2rem' }}
             >
                 <CountValue value={m.value} style={{
-                  fontSize: 'var(--text-stat)',
+                  fontSize: 'min(var(--text-stat), 27cqi)',
                   fontWeight: 'var(--font-weight-bold)',
                   color: 'var(--color-accent)',
                   fontFamily: 'var(--font-mono)',
                   fontFeatureSettings: '"tnum" 1',
                   lineHeight: 1,
+                  overflowWrap: 'anywhere',
                 }} />
               <span style={{
                 fontSize: '0.7rem',
@@ -280,7 +287,7 @@ function ResearchDeepDiveContent({ item }) {
       {item.demoModuleId && (
         <div style={{ marginBottom: '2.5rem' }}>
           <Link
-            to="/lab"
+            to={`/lab?module=${encodeURIComponent(item.demoModuleId)}`}
             style={{
               display: 'flex',
               alignItems: 'center',

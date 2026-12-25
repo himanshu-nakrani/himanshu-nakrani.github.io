@@ -68,7 +68,7 @@ function FocusGrid({ items, bullets }) {
   const openId = pinnedId || hoverId
 
   useEffect(() => {
-    if (!pinnedId) return undefined
+    if (!openId) return undefined
     const onKey = (event) => {
       if (event.key === 'Escape') {
         setPinnedId(null)
@@ -76,7 +76,7 @@ function FocusGrid({ items, bullets }) {
       }
     }
     const onPointer = (event) => {
-      if (!event.target.closest?.('.xp-focus')) {
+      if (pinnedId && !event.target.closest?.('.xp-focus')) {
         setPinnedId(null)
         setHoverId(null)
       }
@@ -87,7 +87,7 @@ function FocusGrid({ items, bullets }) {
       document.removeEventListener('keydown', onKey)
       document.removeEventListener('pointerdown', onPointer)
     }
-  }, [pinnedId])
+  }, [openId, pinnedId])
 
   if (!items?.length) return null
 
@@ -165,7 +165,7 @@ export default function ExperiencePage() {
         title="Experience | Himanshu Nakrani"
         description="Career timeline covering LLM backends, RAG pipelines, Text-to-SQL systems, and agent tooling for financial workflows."
       />
-      <main className="mvp2-page editorial-page xp-page">
+      <div className="mvp2-page editorial-page xp-page">
         <header className="editorial-page-header">
           <p className="editorial-kicker">[ 01 ] · Experience</p>
           <h1 className="editorial-page-title">
@@ -213,7 +213,7 @@ export default function ExperiencePage() {
             {earlierRoles.map((item) => <EarlierRole key={`${item.company}-${item.period}`} item={item} />)}
           </aside>
         </div>
-      </main>
+      </div>
     </>
   )
 }

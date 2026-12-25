@@ -62,6 +62,12 @@ export default function TraceReplay({ steps, defaultStep = 0 }) {
     setCurrentStep(index)
   }, [])
 
+  function handleStepFocus({ currentTarget }) {
+    if (currentTarget.matches(':focus-visible')) {
+      currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }
+  }
+
   // Progress percentage
   const progressPct = totalSteps > 1
     ? (currentStep / (totalSteps - 1)) * 100
@@ -187,6 +193,7 @@ export default function TraceReplay({ steps, defaultStep = 0 }) {
             <button
               key={step.id}
               onClick={() => handleStepClick(i)}
+              onFocus={handleStepFocus}
               aria-label={`Go to step ${i + 1}: ${step.label}`}
               aria-current={isActive ? 'step' : undefined}
               style={{
@@ -205,7 +212,6 @@ export default function TraceReplay({ steps, defaultStep = 0 }) {
                     : 'transparent',
                 cursor: 'pointer',
                 flexShrink: 0,
-                outline: 'none',
                 transition: 'all 0.15s ease',
               }}
             >

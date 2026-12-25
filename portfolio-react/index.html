@@ -22,34 +22,28 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     />
     <link rel="icon" href="/favicon.svg?v=20260704" type="image/svg+xml" />
-    <meta name="theme-color" content="#0d0d0f" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#eee8dc" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#eee8dc" />
     <meta name="color-scheme" content="dark light" />
     <!-- Blocking theme script: runs before first paint to prevent FOUC -->
     <script>
       (function () {
+        var storedTheme;
+        var storedDesign;
         try {
-          var stored = localStorage.getItem('theme');
-          var theme = (stored === 'light' || stored === 'dark')
-            ? stored
-            : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-          if (theme === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-            document.documentElement.style.colorScheme = 'dark';
-          } else {
-            document.documentElement.removeAttribute('data-theme');
-            document.documentElement.style.colorScheme = 'light';
-          }
-        } catch (e) {
-          var fallback = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-          if (fallback === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-            document.documentElement.style.colorScheme = 'dark';
-          } else {
-            document.documentElement.removeAttribute('data-theme');
-            document.documentElement.style.colorScheme = 'light';
-          }
-        }
+          storedTheme = localStorage.getItem('theme');
+          storedDesign = localStorage.getItem('design-mode');
+        } catch (e) {}
+
+        var isDark = storedTheme === 'dark' ||
+          (storedTheme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var isInstrument = storedDesign !== 'classic';
+        var root = document.documentElement;
+        if (isDark) root.setAttribute('data-theme', 'dark');
+        if (isInstrument) root.setAttribute('data-design', 'instrument');
+        root.style.colorScheme = isDark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = isInstrument
+          ? (isDark ? '#12130f' : '#eee8dc')
+          : (isDark ? '#0d0d0f' : '#f5f0e8');
       })();
     </script>
   </head>

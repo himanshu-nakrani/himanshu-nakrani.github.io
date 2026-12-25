@@ -10,6 +10,8 @@ import {
 } from 'lucide-react'
 import { projects } from '../data/projects'
 import { skills } from '../data/skills'
+import { shouldHandleCommandPaletteShortcut } from '../lib/commandPaletteShortcut'
+import { getProjectPath } from '../lib/projectLinks'
 import { RESUME_URL } from '../lib/site'
 
 /**
@@ -71,7 +73,7 @@ const STATIC_COMMAND_ITEMS = [
     icon: FolderGit2,
     keywords: `${p.title} ${p.tags?.join(' ') || ''} ${p.desc || ''}`.toLowerCase(),
     actionType: 'navigate',
-    actionValue: '/projects',
+    actionValue: getProjectPath(p.title),
   })),
   ...skills.slice(0, 4).map((cat) => ({
     id: `skill-${cat.label}`,
@@ -200,8 +202,7 @@ export default function CommandPalette({ toggleTheme, initiallyOpen = false }) {
   // Keyboard shortcut to open
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
+      if (shouldHandleCommandPaletteShortcut(e)) {
         setOpen((prev) => !prev)
       }
     }
@@ -377,9 +378,10 @@ export default function CommandPalette({ toggleTheme, initiallyOpen = false }) {
                 aria-autocomplete="list"
                 aria-expanded={open}
                 aria-haspopup="listbox"
-                aria-activedescendant={selectedIndex >= 0 ? `cmd-item-${selectedIndex}` : undefined}
+                aria-activedescendant={renderedItems[selectedIndex] ? `cmd-item-${selectedIndex}` : undefined}
                 style={{
                   flex: 1,
+                  minWidth: 0,
                   background: 'transparent',
                   border: 'none',
                   outline: 'none',
@@ -444,7 +446,7 @@ export default function CommandPalette({ toggleTheme, initiallyOpen = false }) {
             >
               {filteredItems.length === 0 ? (
                 <div style={{ padding: '40px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
-                  <p style={{ margin: 0, color: 'var(--color-text)', fontWeight: 500 }}>No results found for "{search}"</p>
+                  <p style={{ margin: 0, maxWidth: '100%', overflowWrap: 'anywhere', color: 'var(--color-text)', fontWeight: 500 }}>No results found for "{search}"</p>
                   <p style={{ margin: 0, color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>Try adjusting your search or clear it to see all options.</p>
                   <button
                     type="button"
@@ -516,6 +518,7 @@ export default function CommandPalette({ toggleTheme, initiallyOpen = false }) {
                             </span>
                             {routePath && (
                               <span style={{
+                                overflowWrap: 'anywhere',
                                 fontSize: '0.62rem',
                                 fontFamily: 'var(--font-mono)',
                                 color: 'var(--color-text-subtle)',

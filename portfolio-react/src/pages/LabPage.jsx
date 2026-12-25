@@ -1,7 +1,8 @@
-import { useState, useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Activity, Bot, Search, Brain, ArrowRight } from 'lucide-react'
+import { useDisplayRoute } from '../lib/displayLocation'
 import SEO from '../components/SEO'
 import TraceReplay from '../components/TraceReplay'
 import AgentRunViewer from '../components/AgentRunViewer'
@@ -43,8 +44,23 @@ function relatedLabel(mod) {
 
 /* ─── Page ──────────────────────────────────────────────── */
 export default function LabPage() {
+  const { hash, key, search } = useLocation()
+  const restoringScroll = Boolean(useDisplayRoute()?.scrollPosition)
+  const requestedId = new URLSearchParams(search).get('module')
+  const requestedModule = demoLabModules.find(module => module.id === requestedId)
+  return <LabContent key={key} hash={hash} requestedModule={requestedModule} restoringScroll={restoringScroll} />
+}
+
+function LabContent({ hash, requestedModule, restoringScroll }) {
   const reduceMotion = useReducedMotion()
-  const [activeModuleId, setActiveModuleId] = useState(demoLabModules[0]?.id || null)
+  const [activeModuleId, setActiveModuleId] = useState(requestedModule?.id ?? demoLabModules[0]?.id)
+  const modulesSection = useRef(null)
+
+  useEffect(() => {
+    if (restoringScroll) return
+    if (requestedModule) modulesSection.current?.scrollIntoView()
+    else if (!hash) window.scrollTo({ top: 0, left: 0, behavior: 'auto' })
+  }, [hash, requestedModule, restoringScroll])
 
   const activeModule = useMemo(
     () => demoLabModules.find(m => m.id === activeModuleId) || demoLabModules[0],
@@ -66,7 +82,7 @@ export default function LabPage() {
     : { initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 } }
 
   return (
-    <main className="mvp2-page editorial-page">
+    <div className="mvp2-page editorial-page">
       <SEO
         title="Demo Lab — Interactive AI System Walkthroughs | Himanshu Nakrani"
         description="Interactive, deterministic walkthroughs of production AI systems and model research."
@@ -111,7 +127,7 @@ export default function LabPage() {
       </motion.section>
 
       {/* ── Module selector (tab row) ────────────────────── */}
-      <section className="editorial-section section-hairline">
+      <section id="lab-modules" ref={modulesSection} className="editorial-section section-hairline">
         <p className="editorial-kicker">[ 03 ] · Modules</p>
         <h2 className="editorial-section-title">Interactive walkthroughs</h2>
 
@@ -172,6 +188,8 @@ export default function LabPage() {
             exit={reduceMotion ? {} : { opacity: 0 }}
             transition={{ duration: 0.15 }}
             className="lab-module-panel"
+            data-module-type={activeModule.type}
+            style={{ minWidth: activeModule.type === 'retrieval' ? 0 : undefined }}
           >
             {activeModule.type === 'trace' && (
               <TraceReplay steps={activeModule.steps} />
@@ -311,6 +329,6 @@ export default function LabPage() {
         </aside>
       </motion.div>
       </section>
-    </main>
+    </div>
   )
 }

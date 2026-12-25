@@ -61,7 +61,7 @@ export function prefetchRoute(path) {
 function canWarmRoutes() {
   if (typeof navigator === 'undefined') return false
   const connection = navigator.connection
-  return !connection?.saveData && !['slow-2g', '2g'].includes(connection?.effectiveType)
+  return !connection?.saveData && !['slow-2g', '2g', '3g'].includes(connection?.effectiveType)
 }
 
 export function warmPrimaryRoutes(currentPath = '/') {

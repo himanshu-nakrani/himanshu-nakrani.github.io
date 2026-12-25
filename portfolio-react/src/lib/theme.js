@@ -6,6 +6,17 @@ export const DESIGN_STORAGE_KEY = 'design-mode'
 const THEME_META_SELECTOR = 'meta[name="theme-color"]'
 const DESIGN_MODES = new Set(['classic', 'instrument'])
 
+function updateThemeColor() {
+  const meta = document.querySelector(THEME_META_SELECTOR)
+  if (!meta) return
+
+  const { design, theme } = document.documentElement.dataset
+  const isDark = theme === 'dark'
+  meta.content = design === 'instrument'
+    ? (isDark ? '#12130f' : '#eee8dc')
+    : (isDark ? '#0d0d0f' : '#f5f0e8')
+}
+
 /**
  * Get preferred theme from localStorage or system preference
  * @returns 'dark' | 'light'
@@ -49,11 +60,7 @@ export function applyTheme(theme) {
     document.documentElement.style.colorScheme = 'light'
   }
 
-  const meta = document.querySelector(THEME_META_SELECTOR)
-  if (meta) {
-    const isInstrument = document.documentElement.getAttribute('data-design') === 'instrument'
-    meta.setAttribute('content', isInstrument ? '#eee8dc' : theme === 'dark' ? '#0d0d0f' : '#f5f0e8')
-  }
+  updateThemeColor()
 }
 
 /**
@@ -70,11 +77,5 @@ export function applyDesignMode(designMode) {
     document.documentElement.removeAttribute('data-design')
   }
 
-  const meta = document.querySelector(THEME_META_SELECTOR)
-  if (meta && designMode === 'instrument') {
-    meta.setAttribute('content', '#eee8dc')
-  } else if (meta) {
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
-    meta.setAttribute('content', isDark ? '#0d0d0f' : '#f5f0e8')
-  }
+  updateThemeColor()
 }

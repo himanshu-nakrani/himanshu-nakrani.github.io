@@ -109,6 +109,7 @@
   --color-success:          #6fbf83;
   --color-info:             #82a8e0;
   --color-live:             #63b97f;
+  --color-cat-6:            #d97706;
   --focus-ring: 2px solid var(--color-accent);
   --focus-ring: 2px solid var(--color-accent);
 }
@@ -420,7 +421,7 @@ body.op-active {
   font-weight: 600;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--color-live);
+  color: var(--color-success);
 }
 
 .op .status-line__dot {
@@ -567,6 +568,9 @@ body.op-active {
   top: var(--navbar-height);
   left: 0;
   right: 0;
+  max-height: calc(100dvh - var(--navbar-height));
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
   z-index: 99;
   border-bottom: 1px solid var(--color-border);
   background: var(--color-bg);
@@ -649,7 +653,7 @@ body.op-active {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 2rem;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
 }
 
 .op .hero__name {
@@ -710,7 +714,7 @@ body.op-active {
   gap: 0.7rem;
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   min-height: 1.4em;
   max-width: 60ch;
 }
@@ -795,7 +799,7 @@ body.op-active {
   font-size: 0.62rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
 }
 
 /* Stats — ruled row */
@@ -833,7 +837,7 @@ body.op-active {
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   max-width: 9ch;
   line-height: 1.5;
 }
@@ -1677,6 +1681,9 @@ body.op-active {
   border: 1px solid var(--color-border);
   background: color-mix(in srgb, var(--color-surface) 75%, transparent);
   padding: 1rem 1.1rem;
+}
+
+.op .heatmap__scroll {
   overflow-x: auto;
 }
 
@@ -1783,7 +1790,7 @@ body.op-active {
 }
 
 @media (max-width: 860px) {
-  .op .profiles-lower { grid-template-columns: 1fr; }
+  .op .profiles-lower { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 560px) {

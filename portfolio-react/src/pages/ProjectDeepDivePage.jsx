@@ -41,12 +41,10 @@ const backLinkStyle = {
 const badgeColors = {
   Production: {
     bg: 'color-mix(in srgb, var(--color-accent) 12%, transparent)',
-    color: 'var(--color-accent)',
     border: 'color-mix(in srgb, var(--color-accent) 30%, transparent)',
   },
   Research: {
     bg: 'color-mix(in srgb, var(--color-accent) 9%, transparent)',
-    color: 'var(--color-accent)',
     border: 'color-mix(in srgb, var(--color-accent) 24%, transparent)',
   },
 }
@@ -103,6 +101,11 @@ function CollapsibleSection({ label, defaultOpen = false, children }) {
 function NotFound() {
   return (
     <section className="mvp2-page">
+      <SEO
+        title="Case study not found | Himanshu Nakrani"
+        description="The case study you're looking for may have been moved or doesn't have a deep-dive page yet."
+        noindex
+      />
       <div style={{ textAlign: 'center', padding: '4rem 1rem' }}>
         <p style={{
           fontSize: '0.72rem',
@@ -163,6 +166,7 @@ export default function ProjectDeepDivePage() {
 function ProjectDeepDiveContent({ study }) {
   const reduceMotion = useReducedMotion()
   const [activeStage, setActiveStage] = useState(study.architecture?.[0]?.id || null)
+  const demoPath = study.demoModuleId && `/lab?module=${encodeURIComponent(study.demoModuleId)}`
 
   // Single page-level reveal — no per-block stagger
   const pageReveal = reduceMotion
@@ -190,7 +194,7 @@ function ProjectDeepDiveContent({ study }) {
         {/* Badges */}
         <div className="editorial-chip-list" style={{ marginBottom: '1rem' }}>
           <span className="editorial-chip">{study.type}</span>
-          <span className="editorial-chip" style={{ color: bc.color, background: bc.bg, borderColor: bc.border }}>{study.status}</span>
+          <span className="editorial-chip editorial-chip--status" style={{ background: bc.bg, borderColor: bc.border }}>{study.status}</span>
         </div>
 
         <h1 className="article-title">{study.title}</h1>
@@ -477,10 +481,10 @@ function ProjectDeepDiveContent({ study }) {
       </div>
 
       {/* ── Lab CTA ──────────────────────────────────────── */}
-      {study.demoModuleId && (
+      {demoPath && (
         <div style={{ marginBottom: '2.5rem' }}>
           <Link
-            to="/lab"
+            to={demoPath}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -560,8 +564,8 @@ function ProjectDeepDiveContent({ study }) {
         <Link to="/projects" className="btn btn--ghost">
           <ArrowLeft size={15} aria-hidden="true" /> Back to projects
         </Link>
-        {study.demoModuleId && (
-          <Link to="/lab" className="btn btn--ghost">
+        {demoPath && (
+          <Link to={demoPath} className="btn btn--ghost">
             <FlaskConical size={15} aria-hidden="true" /> Open Lab
           </Link>
         )}
@@ -573,23 +577,27 @@ function ProjectDeepDiveContent({ study }) {
           color: var(--color-accent);
           font-family: var(--font-mono);
           font-feature-settings: "tnum" 1;
-          font-size: clamp(2rem, 4.5vw, var(--text-stat));
+          font-size: min(clamp(2rem, 4.5vw, var(--text-stat)), 21cqi);
           font-weight: var(--font-weight-bold);
           letter-spacing: 0;
           line-height: 0.95;
-          overflow-wrap: normal;
         }
 
         .pddp-metric-value--long {
           display: flex;
           flex-direction: column;
           gap: 0.18em;
-          font-size: clamp(1.25rem, 2.1vw, 2rem);
+          --metric-value-size: clamp(1.25rem, 2.1vw, 2rem);
+          font-size: min(var(--metric-value-size), max(1rem, 15cqi));
           line-height: 1.08;
+          overflow-wrap: anywhere;
         }
 
         .pddp-metric-value__line {
           display: block;
+        }
+
+        .pddp-metric-value:not(.pddp-metric-value--long) .pddp-metric-value__line {
           white-space: nowrap;
         }
 
@@ -601,7 +609,7 @@ function ProjectDeepDiveContent({ study }) {
 
         @media (max-width: 640px) {
           .pddp-metric-value--long {
-            font-size: clamp(1.05rem, 5.2vw, 1.45rem);
+            --metric-value-size: clamp(1.05rem, 5.2vw, 1.45rem);
           }
 
           .pddp-metrics-grid {

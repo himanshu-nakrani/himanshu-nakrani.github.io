@@ -11,7 +11,7 @@ import CountValue from './CountValue'
 
 const stats = [
   { num: '3+',  label: 'Years exp.',   detail: 'Intern → Emerging Lead',  link: '/experience' },
-  { num: ALPHA_COPILOT.businessUnits, label: 'Biz units', detail: `${ALPHA_COPILOT.totalUsers} total users`, link: '#projects' },
+  { num: ALPHA_COPILOT.businessUnits, label: 'Biz units', detail: `${ALPHA_COPILOT.totalUsers} total users`, link: '#highlights' },
   { num: '75%', label: 'Latency cut',  detail: 'average response time',   link: '/lab' },
   { num: '2',   label: 'Publications', detail: 'IEEE peer-reviewed',      link: '/research' },
 ]
@@ -167,7 +167,6 @@ export default function HeroEnhanced({ designMode = 'classic' }) {
       <motion.a
         href="#highlights"
         className="hero-scroll-cue"
-        aria-label="Scroll to featured highlights"
         initial={reduceMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.9, duration: 0.5 }}

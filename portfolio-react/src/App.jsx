@@ -12,9 +12,12 @@ import {
 } from './lib/theme'
 import { setItem } from './lib/storage'
 import { getLoadedPage, routeImporters } from './lib/routePrefetch'
+import { useDisplayRoute } from './lib/displayLocation'
+import { restoreScrollPosition } from './lib/restoreScrollPosition'
 import MainLayout from './layouts/MainLayout'
 import RouteLoadingBar from './components/RouteLoadingBar'
 import SmoothRoutes from './components/SmoothRoutes'
+import NotFoundPage from './pages/NotFoundPage'
 
 /**
  * Re-reads persisted theme/design-mode on navigation so the host app adopts
@@ -39,7 +42,6 @@ const ResearchPage = lazy(routeImporters['/research'])
 const SkillsPage = lazy(routeImporters['/skills'])
 const StyleguidePage = lazy(() => import('./pages/StyleguidePage'))
 const OnePager = lazy(routeImporters['/minimal'])
-const ThreeDAdaptiveNavDemo = lazy(() => import('./components/ui/3d-adaptive-navigation-bar-demo'))
 const SpotlightCardDemo = lazy(() => import('./components/ui/spotlight-card-demo'))
 const ProjectDeepDivePage = lazy(routeImporters['/projects/:slug'])
 const ResearchDeepDivePage = lazy(routeImporters['/research/:slug'])
@@ -65,8 +67,25 @@ function ResolvedPage({ routeKey }) {
   return createElement(LazyPage)
 }
 
+function StandaloneScroll({ children }) {
+  const { location: { hash, key }, scrollPosition, finishRestoration } = useDisplayRoute()
+
+  useLayoutEffect(() => {
+    if (scrollPosition) return restoreScrollPosition(scrollPosition, finishRestoration)
+    const target = hash && document.getElementById(hash.slice(1))
+    if (target) target.scrollIntoView()
+    else window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [finishRestoration, hash, key, scrollPosition])
+
+  return children
+}
+
 function Standalone({ children }) {
-  return <Suspense fallback={<RouteLoadingBar />}>{children}</Suspense>
+  return (
+    <Suspense fallback={<RouteLoadingBar />}>
+      <StandaloneScroll>{children}</StandaloneScroll>
+    </Suspense>
+  )
 }
 
 export default function App() {
@@ -117,7 +136,6 @@ export default function App() {
       <BrowserRouter>
         <RouteSync onThemeSync={setIsDark} onDesignSync={setDesignMode} />
         <SmoothRoutes>
-          <Route path="/demo/3d-nav" element={<Standalone><ThreeDAdaptiveNavDemo /></Standalone>} />
           <Route path="/demo/spotlight-card" element={<Standalone><SpotlightCardDemo /></Standalone>} />
           <Route path="/styleguide" element={<Standalone><StyleguidePage /></Standalone>} />
           <Route path="/minimal" element={<Standalone><ResolvedPage routeKey="/minimal" /></Standalone>} />
@@ -141,6 +159,7 @@ export default function App() {
             <Route path="/skills"     element={<ResolvedPage routeKey="/skills" />} />
             <Route path="/projects/:slug" element={<ResolvedPage routeKey="/projects/:slug" />} />
             <Route path="/lab"        element={<ResolvedPage routeKey="/lab" />} />
+            <Route path="*"           element={<NotFoundPage />} />
           </Route>
         </SmoothRoutes>
       </BrowserRouter>
