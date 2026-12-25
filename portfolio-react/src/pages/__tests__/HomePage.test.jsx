@@ -116,3 +116,32 @@ it.each(['classic', 'instrument'])('includes the visible work link text in the %
     vi.unstubAllGlobals()
   }
 })
+
+it('links the Biz units stat to the selected work section on Home', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+
+  try {
+    await act(async () => {
+      root.render(
+        <MotionConfig isStatic>
+          <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+            <HomePage />
+          </MemoryRouter>
+        </MotionConfig>,
+      )
+    })
+
+    const bizUnits = [...container.querySelectorAll('a')]
+      .find(link => link.textContent.includes('Biz units'))
+    const href = bizUnits?.getAttribute('href')
+    expect(href).toMatch(/^#.+/)
+    expect(document.getElementById(href.slice(1)))
+      .toBe(container.querySelector('#home-bento-title')?.closest('section'))
+  } finally {
+    act(() => root.unmount())
+    container.remove()
+    vi.unstubAllGlobals()
+  }
+})

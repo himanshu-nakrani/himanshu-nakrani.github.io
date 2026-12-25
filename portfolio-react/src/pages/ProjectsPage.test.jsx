@@ -1,6 +1,11 @@
-import { describe, expect, it } from 'vitest'
+// @vitest-environment happy-dom
+
+import { MotionGlobalConfig } from 'framer-motion'
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
+import { describe, expect, it, vi } from 'vitest'
 import CapabilityRadar from '../components/CapabilityRadar'
 import HomeBentoDashboard from '../components/HomeBentoDashboard'
 import ProjectsPage from './ProjectsPage'
@@ -36,4 +41,40 @@ describe('project navigation', () => {
     expect(projects).toContain('Showing 4 production systems')
     expect(projects).not.toContain('>Sourceful</h2>')
   })
+})
+
+it('lets the status wrap a pasted unbroken query without shortening it', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const skipAnimations = MotionGlobalConfig.skipAnimations
+  MotionGlobalConfig.skipAnimations = true
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+
+  try {
+    await act(async () => root.render(
+      <MemoryRouter initialEntries={['/projects']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <ProjectsPage />
+      </MemoryRouter>,
+    ))
+
+    const status = host.querySelector('[role="status"]')
+    expect(status.textContent).toBe('Showing 4 production systems')
+
+    const input = host.querySelector('input[type="search"]')
+    const { set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')
+    for (const [query, count] of [['WealthAI', 1], ['x'.repeat(100), 0]]) {
+      await act(async () => {
+        set.call(input, query)
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+      })
+      expect(status.textContent).toBe(`${count} result${count === 1 ? '' : 's'} for “${query}”`)
+    }
+
+    expect(getComputedStyle(status).overflowWrap).toBe('anywhere')
+  } finally {
+    await act(async () => root.unmount())
+    host.remove()
+    MotionGlobalConfig.skipAnimations = skipAnimations
+    vi.unstubAllGlobals()
+  }
 })
