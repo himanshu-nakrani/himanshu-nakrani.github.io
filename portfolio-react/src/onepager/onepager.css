@@ -109,6 +109,7 @@
   --color-success:          #6fbf83;
   --color-info:             #82a8e0;
   --color-live:             #63b97f;
+  --color-cat-6:            #d97706;
   --focus-ring: 2px solid var(--color-accent);
   --focus-ring: 2px solid var(--color-accent);
 }

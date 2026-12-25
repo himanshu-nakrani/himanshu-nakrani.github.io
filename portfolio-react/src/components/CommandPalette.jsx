@@ -447,7 +447,7 @@ export default function CommandPalette({ toggleTheme, initiallyOpen = false }) {
             >
               {filteredItems.length === 0 ? (
                 <div style={{ padding: '40px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
-                  <p style={{ margin: 0, color: 'var(--color-text)', fontWeight: 500 }}>No results found for "{search}"</p>
+                  <p style={{ margin: 0, maxWidth: '100%', overflowWrap: 'anywhere', color: 'var(--color-text)', fontWeight: 500 }}>No results found for "{search}"</p>
                   <p style={{ margin: 0, color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>Try adjusting your search or clear it to see all options.</p>
                   <button
                     type="button"

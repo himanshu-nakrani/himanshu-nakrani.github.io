@@ -41,12 +41,10 @@ const backLinkStyle = {
 const badgeColors = {
   Production: {
     bg: 'color-mix(in srgb, var(--color-accent) 12%, transparent)',
-    color: 'var(--color-accent)',
     border: 'color-mix(in srgb, var(--color-accent) 30%, transparent)',
   },
   Research: {
     bg: 'color-mix(in srgb, var(--color-accent) 9%, transparent)',
-    color: 'var(--color-accent)',
     border: 'color-mix(in srgb, var(--color-accent) 24%, transparent)',
   },
 }
@@ -196,7 +194,7 @@ function ProjectDeepDiveContent({ study }) {
         {/* Badges */}
         <div className="editorial-chip-list" style={{ marginBottom: '1rem' }}>
           <span className="editorial-chip">{study.type}</span>
-          <span className="editorial-chip" style={{ color: bc.color, background: bc.bg, borderColor: bc.border }}>{study.status}</span>
+          <span className="editorial-chip editorial-chip--status" style={{ background: bc.bg, borderColor: bc.border }}>{study.status}</span>
         </div>
 
         <h1 className="article-title">{study.title}</h1>

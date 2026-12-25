@@ -8,6 +8,7 @@ import { GITHUB_REPO_COUNT, LEETCODE_STATS } from '../data/stats'
 import SEO from '../components/SEO'
 import CountValue from '../components/CountValue'
 import LiveContributionStream from '../components/LiveContributionStream'
+import './ProfilesPage.css'
 
 const kaggleVoteTotal = kagglePinned.reduce((total, item) => total + item.votes, 0)
 
@@ -220,7 +221,7 @@ function LedgerRow({ row }) {
           className="profile-card__open"
           href={row.href}
           target="_blank"
-          aria-label={`Open ${row.name} profile`}
+          aria-label={`${row.handle} — ${row.name} profile (opens in new tab)`}
         >
           {row.handle}
           <ExternalLink size={14} strokeWidth={1.8} aria-hidden="true" />
