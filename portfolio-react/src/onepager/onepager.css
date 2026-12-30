@@ -683,15 +683,8 @@ body.op-active {
   margin: 0 0.5rem;
 }
 
-.op .hero__grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  gap: clamp(2rem, 6vw, 5rem);
-  align-items: start;
-  margin-top: clamp(2rem, 6vh, 3.5rem);
-}
-
 .op .hero__copy {
+  margin-top: clamp(2rem, 6vh, 3.5rem);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -742,66 +735,6 @@ body.op-active {
   padding-top: 0.4rem;
 }
 
-/* Portrait — straight frame with corner registration marks */
-
-.op .hero__figure {
-  position: relative;
-  justify-self: end;
-  width: min(320px, 100%);
-}
-
-.op .hero__portrait {
-  position: relative;
-  border: 1px solid var(--color-border-strong);
-  background: var(--color-surface);
-}
-
-.op .hero__portrait img {
-  width: 100%;
-  aspect-ratio: 4 / 4.7;
-  object-fit: cover;
-  object-position: center top;
-  filter: saturate(0.92);
-}
-
-.op .hero__portrait::after {
-  content: '';
-  position: absolute;
-  inset: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  pointer-events: none;
-}
-
-.op :root[data-theme='dark'] .hero__portrait::after {
-  border-color: rgba(237, 231, 216, 0.25);
-}
-
-.op .corner-mark {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-color: var(--color-accent);
-  border-style: solid;
-  border-width: 0;
-}
-
-.op .corner-mark--tl { top: -7px; left: -7px; border-top-width: 1.5px; border-left-width: 1.5px; }
-.op .corner-mark--tr { top: -7px; right: -7px; border-top-width: 1.5px; border-right-width: 1.5px; }
-.op .corner-mark--bl { bottom: -7px; left: -7px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
-.op .corner-mark--br { bottom: -7px; right: -7px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
-
-.op .hero__caption {
-  margin-top: 0.7rem;
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-}
-
 /* Stats — ruled row */
 
 .op .hero__stats {
@@ -846,8 +779,6 @@ body.op-active {
 
 @media (max-width: 900px) {
   .op .hero { min-height: auto; }
-  .op .hero__grid { grid-template-columns: 1fr; align-items: start; }
-  .op .hero__figure { justify-self: start; width: min(280px, 70%); }
   .op .hero__stats { grid-template-columns: repeat(2, 1fr); }
   .op .stat:nth-child(3) { border-left: none; padding-left: 0; }
   .op .stat { padding-bottom: 0.9rem; }
