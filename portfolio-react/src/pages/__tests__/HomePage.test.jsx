@@ -15,17 +15,18 @@ function Layout({ initialMode }) {
   return <MainLayout isDark={false} designMode={designMode} setDesignMode={setDesignMode} />
 }
 
-const heroCopy = {
-  classic: {
-    kicker: 'Generative AI Engineer · State Street',
-    statement: 'I build LLM systems.',
-    intro: 'Production AI engineer at State Street Corporation',
-  },
-  instrument: {
-    kicker: 'Production AI Systems · State Street',
-    statement: 'I build AI systems that can be inspected.',
-    intro: 'Production LLM workflows, reasoning models, retrieval tools, and evaluation loops for real-world financial-data systems.',
-  },
+function expectHero(container, mode) {
+  if (mode === 'instrument') {
+    expect(container.querySelector('h1').textContent).toBe('Himanshu Nakrani.')
+    expect(container.querySelector('#highlights h2').textContent).toBe('Aegis')
+    expect(container.querySelector('#highlights a').href).toBe('https://github.com/himanshu-nakrani/aegis')
+    expect(container.querySelector('#contact a[href^="mailto:"]')).not.toBeNull()
+    expect(container.querySelector('.hero-statement')).toBeNull()
+  } else {
+    expect(container.querySelector('.hero-kicker').textContent).toBe('Generative AI Engineer · State Street')
+    expect(container.querySelector('.hero-statement').textContent).toBe('I build LLM systems.')
+    expect(container.querySelector('.hero-intro').textContent).toContain('Production AI engineer at State Street Corporation')
+  }
 }
 
 it.each([
@@ -51,22 +52,15 @@ it.each([
       )
     })
 
-    const kicker = container.querySelector('.hero-kicker')
-    const statement = container.querySelector('.hero-statement')
-    const intro = container.querySelector('.hero-intro')
     const route = container.querySelector('.context-route')
-    expect(kicker.textContent).toBe(heroCopy[initialMode].kicker)
-    expect(statement.textContent).toBe(heroCopy[initialMode].statement)
-    expect(intro.textContent.replace(/\s+/g, ' ')).toContain(heroCopy[initialMode].intro)
-
+    expectHero(container, initialMode)
+    if (initialMode === 'instrument') {
+      act(() => container.querySelector('.folio-menu button').click())
+    }
     act(() => container.querySelector(`button[aria-label="${label}"]`).click())
 
-    expect(container.querySelector('.hero-kicker')).toBe(kicker)
-    expect(container.querySelector('.hero-intro')).toBe(intro)
+    expectHero(container, nextMode)
     expect(container.querySelector('.context-route')).toBe(route)
-    expect(kicker.textContent).toBe(heroCopy[nextMode].kicker)
-    expect(statement.textContent).toBe(heroCopy[nextMode].statement)
-    expect(intro.textContent.replace(/\s+/g, ' ')).toContain(heroCopy[nextMode].intro)
     expect(route.classList.contains('is-fading')).toBe(false)
   } finally {
     act(() => root.unmount())
@@ -93,14 +87,17 @@ it.each(['classic', 'instrument'])('includes the visible work link text in the %
       )
     })
 
-    const workLinks = [...container.querySelectorAll('a.hero-scroll-cue, a.home-bento__link')]
-    expect(workLinks.map(link => link.textContent.trim())).toEqual([
+    const workLinks = [...container.querySelectorAll('a.hero-scroll-cue, a.home-bento__link, .folio-home a')]
+    const visibleText = link => link.textContent.replace('↗', '').trim()
+    expect(workLinks.map(visibleText)).toEqual(designMode === 'instrument' ? [
+      'Résumé', 'Email', 'View Aegis on GitHub', 'All projects', 'Research',
+    ] : [
       'Selected work', 'Read case study', 'View project', 'View project',
       'Research deep dive', 'Full experience', 'Start a conversation',
     ])
 
     const mismatches = workLinks.flatMap(link => {
-      const text = link.textContent.trim()
+      const text = visibleText(link)
       const name = link.getAttribute('aria-labelledby')
         ?.split(/\s+/).map(id => document.getElementById(id)?.textContent.trim()).join(' ')
         || link.getAttribute('aria-label') || text

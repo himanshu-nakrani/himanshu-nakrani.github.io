@@ -7,19 +7,26 @@ export default function FolioNav({ isDark, setIsDark, setDesignMode }) {
   const menu = useRef(null)
   const trigger = useRef(null)
 
+  function closeMenu() {
+    setOpen(false)
+    trigger.current.focus()
+  }
+
   useEffect(() => {
     if (!open) return
     function dismiss(event) {
       if (!menu.current?.contains(event.target)) setOpen(false)
     }
+    function onKeyDown(event) {
+      if (event.key === 'Escape') closeMenu()
+    }
     document.addEventListener('pointerdown', dismiss)
-    return () => document.removeEventListener('pointerdown', dismiss)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', dismiss)
+      document.removeEventListener('keydown', onKeyDown)
+    }
   }, [open])
-
-  function closeMenu() {
-    setOpen(false)
-    trigger.current.focus()
-  }
 
   return (
     <nav aria-label="Main" className="folio-nav">
@@ -39,16 +46,13 @@ export default function FolioNav({ isDark, setIsDark, setDesignMode }) {
           onBlur={event => {
             if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false)
           }}
-          onKeyDown={event => {
-            if (event.key === 'Escape' && open) closeMenu()
-          }}
         >
-          <button type="button" ref={trigger} aria-expanded={open} onClick={() => setOpen(!open)}>
+          <button type="button" ref={trigger} aria-controls="mobile-nav-menu" aria-expanded={open} onClick={() => setOpen(!open)}>
             <span className="desktop">More</span><span className="mobile">Menu</span>
             <span aria-hidden="true">{open ? '−' : '+'}</span>
           </button>
           {open && (
-            <div className="folio-options">
+            <div className="folio-options" id="mobile-nav-menu">
               {navLinks.map(({ label, to }, i) => (
                 <Link key={to} to={to} className={i < 4 ? 'mobile' : undefined}>{label}</Link>
               ))}
@@ -57,7 +61,7 @@ export default function FolioNav({ isDark, setIsDark, setDesignMode }) {
                 document.dispatchEvent(new Event('open-command-palette'))
               }}>Search</button>
               <button type="button" onClick={() => setIsDark(!isDark)}>{isDark ? 'Light' : 'Dark'} theme</button>
-              <button type="button" onClick={() => setDesignMode('classic')}>Classic design</button>
+              <button type="button" aria-label="Switch to classic design" onClick={() => setDesignMode('classic')}>Classic design</button>
             </div>
           )}
         </div>
