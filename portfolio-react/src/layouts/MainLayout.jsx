@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import AmbientAtmosphere from '../components/AmbientAtmosphere'
@@ -23,6 +23,20 @@ export default function MainLayout({ isDark, setIsDark, designMode, setDesignMod
   const location = useLocation()
   const folio = designMode === 'instrument' && location.pathname === '/'
   const Navigation = folio ? FolioNav : Navbar
+  const previousDesign = useRef(designMode)
+  useLayoutEffect(() => {
+    const changed = previousDesign.current !== designMode
+    previousDesign.current = designMode
+    if (!changed || location.pathname !== '/') return
+
+    // Changing designs replaces the navigation, including the focused control.
+    const selector = folio ? '.folio-menu > button' : '.design-mode-toggle'
+    for (const control of document.querySelectorAll(selector)) {
+      control.focus()
+      if (document.activeElement === control) break
+    }
+  }, [designMode, folio, location.pathname])
+
   const [commandPaletteLoaded, setCommandPaletteLoaded] = useState(false)
   const toggleTheme = useCallback(() => setIsDark(!isDark), [isDark, setIsDark])
 

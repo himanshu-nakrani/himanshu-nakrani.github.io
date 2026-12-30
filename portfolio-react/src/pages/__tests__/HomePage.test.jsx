@@ -60,6 +60,8 @@ it.each([
     act(() => container.querySelector(`button[aria-label="${label}"]`).click())
 
     expectHero(container, nextMode)
+    const focusTarget = nextMode === 'instrument' ? '.folio-menu > button' : '.design-mode-toggle'
+    expect(document.activeElement.matches(focusTarget)).toBe(true)
     expect(container.querySelector('.context-route')).toBe(route)
     expect(route.classList.contains('is-fading')).toBe(false)
   } finally {
