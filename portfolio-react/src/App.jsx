@@ -10,7 +10,7 @@ import {
   getPreferredTheme,
   THEME_STORAGE_KEY,
 } from './lib/theme'
-import { setItem } from './lib/storage'
+import { getItem, setItem } from './lib/storage'
 import { getLoadedPage, routeImporters } from './lib/routePrefetch'
 import { useDisplayRoute } from './lib/displayLocation'
 import { restoreScrollPosition } from './lib/restoreScrollPosition'
@@ -27,7 +27,9 @@ function RouteSync({ onThemeSync, onDesignSync }) {
   const location = useLocation()
 
   useEffect(() => {
-    onThemeSync(getPreferredTheme() === 'dark')
+    // Keep the initial palette across routes unless a user chose a theme.
+    const savedTheme = getItem(THEME_STORAGE_KEY)
+    if (savedTheme === 'dark' || savedTheme === 'light') onThemeSync(savedTheme === 'dark')
     onDesignSync(getPreferredDesignMode())
   }, [location.pathname, onThemeSync, onDesignSync])
 
