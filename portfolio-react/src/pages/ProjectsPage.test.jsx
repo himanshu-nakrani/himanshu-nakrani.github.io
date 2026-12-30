@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
+import FolioHome from '../components/FolioHome'
 import CapabilityRadar from '../components/CapabilityRadar'
 import HomeBentoDashboard from '../components/HomeBentoDashboard'
 import ProjectsPage from './ProjectsPage'
@@ -26,6 +27,12 @@ describe('project navigation', () => {
 
   it('links the Capability Radar WealthAI evidence to its Projects entry', () => {
     expect(render(<CapabilityRadar />)).toMatch(/href="\/projects#project-wealthai"[^>]*>WealthAI/)
+  })
+
+  it('includes Aegis when following All projects from Instrument Home', () => {
+    const home = render(<FolioHome />)
+    const path = home.match(/href="([^"]+)">All projects/)[1]
+    expect(render(<ProjectsPage />, path)).toContain('id="project-aegis"')
   })
 
   it('reveals a named project outside the Production filter', () => {

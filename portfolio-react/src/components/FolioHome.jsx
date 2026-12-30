@@ -44,7 +44,7 @@ export default function FolioHome() {
         <AegisExample />
       </section>
       <footer>
-        <Link to="/projects">All projects <span aria-hidden="true">↗</span></Link>
+        <Link to="/projects?filter=all">All projects <span aria-hidden="true">↗</span></Link>
         <Link to="/research">Research <span aria-hidden="true">↗</span></Link>
       </footer>
     </div>

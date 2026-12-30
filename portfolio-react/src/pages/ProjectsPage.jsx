@@ -288,15 +288,17 @@ function ProjectModal({ project, onClose }) {
 }
 
 export default function ProjectsPage() {
-  const { key, hash } = useLocation()
+  const { key, hash, search } = useLocation()
   const target = PROJECTS_WITH_SEARCH.find((project) => hash === `#${project.anchor}`)
 
-  return <ProjectsListing key={key} target={target} />
+  const showAll = new URLSearchParams(search).get('filter') === 'all' || (target && target.badge !== 'Production')
+
+  return <ProjectsListing key={key} initialFilter={showAll ? 'All' : 'Production'} />
 }
 
-function ProjectsListing({ target }) {
+function ProjectsListing({ initialFilter }) {
   const [query, setQuery] = useState('')
-  const [activeFilter, setActiveFilter] = useState(target && target.badge !== 'Production' ? 'All' : 'Production')
+  const [activeFilter, setActiveFilter] = useState(initialFilter)
   const [activeTag, setActiveTag] = useState('All')
   const [selected, setSelected] = useState(null)
   const searchInputRef = useRef(null)
