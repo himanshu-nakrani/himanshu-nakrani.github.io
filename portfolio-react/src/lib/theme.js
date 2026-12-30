@@ -29,7 +29,8 @@ export function getPreferredTheme() {
     return savedTheme
   }
 
-  // Default to light (cream) unless system prefers dark
+  if (window.location.pathname === '/' && getPreferredDesignMode() === 'instrument') return 'dark'
+
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 

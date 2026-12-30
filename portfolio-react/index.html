@@ -34,9 +34,10 @@
           storedDesign = localStorage.getItem('design-mode');
         } catch (e) {}
 
-        var isDark = storedTheme === 'dark' ||
-          (storedTheme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
         var isInstrument = storedDesign !== 'classic';
+        var isFolio = isInstrument && window.location.pathname === '/';
+        var isDark = storedTheme === 'dark' ||
+          (storedTheme !== 'light' && (isFolio || window.matchMedia('(prefers-color-scheme: dark)').matches));
         var root = document.documentElement;
         if (isDark) root.setAttribute('data-theme', 'dark');
         if (isInstrument) root.setAttribute('data-design', 'instrument');
