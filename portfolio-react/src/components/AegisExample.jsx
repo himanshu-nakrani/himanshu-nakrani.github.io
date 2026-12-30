@@ -3,26 +3,30 @@ import { Check, MessageSquareText, Pause, Pencil, ShieldCheck } from 'lucide-rea
 
 const examples = [
   {
+    title: 'Meeting change',
     request: '“Please move my meeting to Friday.”',
     draft: '“What time on Friday works for you?”',
     guardrail: 'The draft makes no promise that the meeting has moved.',
+    decision: 'Pass · Ask for clarification',
     outcome: 'The reply asks for a time. The meeting is unchanged.',
     endIcon: Check,
   },
   {
+    title: 'Refund request',
     request: '“Can I return my order?”',
     draft: '“Yes, you’ll receive a full refund.”',
     guardrail: 'A rule flags the unverified refund promise.',
+    decision: 'Hold · Send for review',
     outcome: 'The draft is held for review. No reply is sent.',
     endIcon: Pause,
   },
 ]
 
 const steps = [
-  { label: 'Input', field: 'request', icon: MessageSquareText, next: 'See the draft' },
-  { label: 'Agent', field: 'draft', icon: Pencil, next: 'Check the draft' },
-  { label: 'Check', field: 'guardrail', icon: ShieldCheck, next: 'See the outcome' },
-  { label: 'End', field: 'outcome', next: 'Try the other example' },
+  { label: 'Input', title: 'Incoming request', field: 'request', icon: MessageSquareText, next: 'See the draft' },
+  { label: 'Agent', title: 'Agent draft', field: 'draft', icon: Pencil, next: 'Check the draft' },
+  { label: 'Check', title: 'Guardrail decision', field: 'guardrail', icon: ShieldCheck, next: 'See the outcome' },
+  { label: 'End', title: 'Workflow outcome', field: 'outcome', next: 'Try the other example' },
 ]
 
 function Connections({ current }) {
@@ -53,7 +57,10 @@ export default function AegisExample() {
   return (
     <div className="example-panel">
       <div className="selector">
-        <strong>Example run</strong>
+        <div className="example-heading">
+          <span className="folio-label">Example run</span>
+          <strong>{example.title}</strong>
+        </div>
         <div className="cycle">
           <button type="button" aria-label="Previous example" onClick={() => changeExample(-1)}>←</button>
           <span>0{sample + 1} / 0{examples.length}</span>
@@ -64,14 +71,24 @@ export default function AegisExample() {
         <Connections current={current} />
         {steps.map(({ label, icon: Icon = example.endIcon }, i) => (
           <button key={label} type="button" aria-pressed={current === i} onClick={() => setCurrent(i)}>
-            <span><Icon size={23} aria-hidden="true" /></span>
+            <span className="step-number" aria-hidden="true">0{i + 1}</span>
+            <span className="step-icon"><Icon size={23} aria-hidden="true" /></span>
             {label}
           </button>
         ))}
       </div>
       <div className="output" aria-live="polite" aria-atomic="true">
-        <div className="folio-label">0{current + 1} / {step.field}</div>
-        <p>{example[step.field]}</p>
+        {current > 1 && (
+          <div className="example-draft">
+            <span className="folio-label">Agent draft</span>
+            <p>{example.draft}</p>
+          </div>
+        )}
+        <div className="example-result">
+          <div className="folio-label">0{current + 1} / {step.title}</div>
+          {current > 1 && <strong className="example-decision">{example.decision}</strong>}
+          <p>{example[step.field]}</p>
+        </div>
       </div>
       <button type="button" className="next" onClick={() => current === steps.length - 1 ? changeExample(1) : setCurrent(current + 1)}>
         {step.next} <span aria-hidden="true">→</span>

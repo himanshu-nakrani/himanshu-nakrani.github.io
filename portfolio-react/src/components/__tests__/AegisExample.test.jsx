@@ -13,7 +13,7 @@ it('steps through a clarification and a held refund, resetting selection on exam
     await act(async () => root.render(<AegisExample />))
     const output = host.querySelector('[aria-live="polite"]')
     const click = (selector) => act(() => host.querySelector(selector).click())
-    const selected = () => host.querySelector('[aria-pressed="true"]').textContent
+    const selected = () => host.querySelector('[aria-pressed="true"]').lastChild.textContent
 
     expect(output.textContent).toContain('meeting')
     await click('.next')
@@ -21,6 +21,8 @@ it('steps through a clarification and a held refund, resetting selection on exam
     expect(output.textContent).toContain('What time')
     await click('.next')
     expect(selected()).toBe('Check')
+    expect(output.textContent).toContain('Pass · Ask for clarification')
+    expect(output.textContent).toContain('What time')
     await click('.next')
     expect(output.textContent).toContain('unchanged')
     await click('.next')
@@ -28,6 +30,8 @@ it('steps through a clarification and a held refund, resetting selection on exam
     expect(output.textContent).toContain('return my order')
     await click('[role="group"] button:last-child')
     expect(output.textContent).toContain('held for review')
+    expect(output.textContent).toContain('Hold · Send for review')
+    expect(output.textContent).toContain('you’ll receive a full refund')
     await click('[aria-label="Previous example"]')
     expect(selected()).toBe('Input')
     expect(output.textContent).toContain('meeting')
