@@ -32,6 +32,7 @@ describe.each([
     '.hero__meta-right',
     '.hero__typing',
     '.hero__bio',
+    '.hero__caption',
     '.stat__label',
   ])('%s meets WCAG AA for normal text', (selector) => {
     const color = declaration('.op ' + selector, 'color')

@@ -78,45 +78,73 @@ export default function Hero() {
           <span className="sep">·</span> Text-to-SQL <span className="sep">·</span> AI agents
         </motion.p>
 
-        <motion.div
-          className="hero__copy"
-          initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.15, ease }}
-        >
-          <p className="hero__bio">{identity.bio}</p>
+        <div className="hero__grid">
+          <motion.div
+            className="hero__copy"
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.15, ease }}
+          >
+            <p className="hero__bio">{identity.bio}</p>
 
-          <p className="hero__typing" aria-label="Current focus">
-            <span className="hero__typing-label">Now building</span>
-            <span>{nowBuilding}</span>
-          </p>
+            <p className="hero__typing" aria-label="Current focus">
+              <span className="hero__typing-label">Now building</span>
+              <span>{nowBuilding}</span>
+            </p>
 
-          <div className="hero__cta">
-            <a href="#projects" className="btn btn--primary">
-              View selected work
-              <ArrowDown size={13} aria-hidden="true" />
-            </a>
-            <a href="#contact" className="btn">Get in touch</a>
-          </div>
-
-          <div className="hero__links">
-            {socials.map((social) => (
-              <a
-                key={social.label}
-                className="text-link"
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${social.label} (opens in a new tab)`}
-              >
-                {social.label} ↗
+            <div className="hero__cta">
+              <a href="#projects" className="btn btn--primary">
+                View selected work
+                <ArrowDown size={13} aria-hidden="true" />
               </a>
-            ))}
-            <a className="text-link" href={resumeUrl} target="_blank" rel="noopener noreferrer" aria-label="Résumé (opens in a new tab)">
-              Résumé ↗
-            </a>
-          </div>
-        </motion.div>
+              <a href="#contact" className="btn">Get in touch</a>
+            </div>
+
+            <div className="hero__links">
+              {socials.map((social) => (
+                <a
+                  key={social.label}
+                  className="text-link"
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${social.label} (opens in a new tab)`}
+                >
+                  {social.label} ↗
+                </a>
+              ))}
+              <a className="text-link" href={resumeUrl} target="_blank" rel="noopener noreferrer" aria-label="Résumé (opens in a new tab)">
+                Résumé ↗
+              </a>
+            </div>
+          </motion.div>
+
+          <motion.figure
+            className="hero__figure"
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.25, ease }}
+            style={{ margin: 0 }}
+          >
+            <div className="hero__portrait">
+              <img
+                src="/himanshu.jpg"
+                alt={`Portrait of ${identity.name}`}
+                width={720}
+                height={846}
+                fetchpriority="high"
+              />
+            </div>
+            <span className="corner-mark corner-mark--tl" aria-hidden="true" />
+            <span className="corner-mark corner-mark--tr" aria-hidden="true" />
+            <span className="corner-mark corner-mark--bl" aria-hidden="true" />
+            <span className="corner-mark corner-mark--br" aria-hidden="true" />
+            <figcaption className="hero__caption">
+              <span>Fig. 01</span>
+              <span>Enterprise AI, in production</span>
+            </figcaption>
+          </motion.figure>
+        </div>
 
         <div className="hero__stats">
           {heroStats.map((stat) => (
