@@ -13,6 +13,23 @@ function Arrow() {
   return <span className="home-arrow" aria-hidden="true">↗</span>
 }
 
+function SignalPlate() {
+  return (
+    <svg className="mast-plate" viewBox="0 0 400 260" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="1">
+        <path d="M24 130h352M200 18v224M118 48l164 164M118 212L282 48" opacity=".22" strokeDasharray="3 5" />
+        {[34, 56, 79, 104].map(radius => <circle key={radius} cx="200" cy="130" r={radius} opacity=".28" />)}
+        <ellipse cx="200" cy="130" rx="164" ry="42" transform="rotate(-23 200 130)" opacity=".62" />
+        <ellipse cx="200" cy="130" rx="164" ry="42" transform="rotate(23 200 130)" opacity=".34" />
+        <path d="M200 115v30m-15-15h30M65 58h-17v16m287 128h17v-16" />
+      </g>
+      <g fill="currentColor">
+        <circle cx="200" cy="130" r="5" /><circle cx="280" cy="117" r="4" /><circle cx="108" cy="166" r="4" />
+      </g>
+    </svg>
+  )
+}
+
 function HomeIndex({ id, title, to, linkText, children }) {
   return (
     <section className="home-index" aria-labelledby={id}>
@@ -29,6 +46,7 @@ export default function FolioHome() {
   return (
     <div className="folio-home">
       <header className="mast" id="about">
+        <SignalPlate />
         <h1>Himanshu <i>Nakrani</i></h1>
         <div className="mast-intro">
           <p className="mast-role">{identity.role} at State Street</p>

@@ -45,3 +45,36 @@ it('steps through a clarification and a held refund, resetting selection on exam
     vi.unstubAllGlobals()
   }
 })
+
+it('runs the example through each node and cancels when the scenario changes', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.useFakeTimers()
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+  try {
+    await act(async () => root.render(<AegisExample />))
+    const run = host.querySelector('.example-run')
+    const output = host.querySelector('.output')
+    const advance = () => act(() => vi.advanceTimersByTime(950))
+
+    act(() => run.click())
+    expect(run.textContent).toBe('Stop run')
+    await advance()
+    expect(output.textContent).toContain('What time')
+    await advance()
+    expect(output.textContent).toContain('Pass · Ask for clarification')
+    await advance()
+    expect(output.textContent).toContain('The meeting is unchanged.')
+    expect(run.textContent).toBe('Run example')
+
+    act(() => run.click())
+    act(() => host.querySelector('.example-scenarios button:last-child').click())
+    await advance()
+    expect(output.textContent).toContain('Can I return my order?')
+  } finally {
+    act(() => root.unmount())
+    host.remove()
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  }
+})

@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { ArrowDownToLine, Bot, CircleCheck, Play, ShieldCheck, Square } from 'lucide-react'
 
 const examples = [
   {
@@ -20,21 +21,41 @@ const examples = [
 ]
 
 const steps = [
-  { label: 'Input', title: 'Incoming request', field: 'request', next: 'See the draft' },
-  { label: 'Agent', title: 'Agent draft', field: 'draft', next: 'Check the draft' },
-  { label: 'Check', title: 'Guardrail decision', field: 'guardrail', next: 'See the outcome' },
-  { label: 'End', title: 'Workflow outcome', field: 'outcome', next: 'Try the other example' },
+  { label: 'Input', icon: ArrowDownToLine, title: 'Incoming request', field: 'request', next: 'See the draft' },
+  { label: 'Agent', icon: Bot, title: 'Agent draft', field: 'draft', next: 'Check the draft' },
+  { label: 'Check', icon: ShieldCheck, title: 'Guardrail decision', field: 'guardrail', next: 'See the outcome' },
+  { label: 'End', icon: CircleCheck, title: 'Workflow outcome', field: 'outcome', next: 'Try the other example' },
 ]
 
 export default function AegisExample() {
   const [sample, setSample] = useState(0)
   const [current, setCurrent] = useState(0)
+  const [running, setRunning] = useState(false)
   const example = examples[sample]
   const step = steps[current]
 
+  useEffect(() => {
+    if (!running) return undefined
+    const timer = setTimeout(() => {
+      setCurrent(current + 1)
+      if (current + 1 === steps.length - 1) setRunning(false)
+    }, 950)
+    return () => clearTimeout(timer)
+  }, [current, running])
+
+  function selectStep(index) {
+    setRunning(false)
+    setCurrent(index)
+  }
+
   function changeExample(index) {
     setSample(index)
-    setCurrent(0)
+    selectStep(0)
+  }
+
+  function toggleRun() {
+    if (!running) setCurrent(0)
+    setRunning(!running)
   }
 
   return (
@@ -47,10 +68,11 @@ export default function AegisExample() {
           ))}
         </div>
       </div>
-      <div className="pathway" role="group" aria-label="Workflow steps">
-        {steps.map(({ label }, i) => (
-          <button key={label} type="button" aria-pressed={current === i} onClick={() => setCurrent(i)}>
+      <div className="pathway" role="group" aria-label="Workflow steps" style={{ '--trace-progress': current / (steps.length - 1) }}>
+        {steps.map(({ label, icon: Icon }, i) => (
+          <button key={label} type="button" aria-pressed={current === i} data-visited={i < current} onClick={() => selectStep(i)}>
             <span className="step-number" aria-hidden="true">0{i + 1}</span>
+            <Icon size={19} aria-hidden="true" />
             {label}
           </button>
         ))}
@@ -72,9 +94,15 @@ export default function AegisExample() {
           ) : <p className="example-quote">{example[step.field]}</p>}
         </div>
       </div>
-      <button type="button" className="next" onClick={() => current === steps.length - 1 ? changeExample((sample + 1) % examples.length) : setCurrent(current + 1)}>
-        {step.next} <span aria-hidden="true">→</span>
-      </button>
+      <div className="example-actions">
+        <button type="button" className="next" onClick={() => current === steps.length - 1 ? changeExample((sample + 1) % examples.length) : selectStep(current + 1)}>
+          {step.next} <span aria-hidden="true">→</span>
+        </button>
+        <button type="button" className="example-run" onClick={toggleRun}>
+          {running ? <Square size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
+          {running ? 'Stop run' : 'Run example'}
+        </button>
+      </div>
     </div>
   )
 }
