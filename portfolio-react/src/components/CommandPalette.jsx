@@ -65,7 +65,7 @@ const STATIC_COMMAND_ITEMS = [
     actionType: 'navigate',
     actionValue: page.path,
   })),
-  ...projects.slice(0, 5).map((p) => ({
+  ...projects.map((p) => ({
     id: `project-${p.id || p.title}`,
     type: 'project',
     name: p.title,

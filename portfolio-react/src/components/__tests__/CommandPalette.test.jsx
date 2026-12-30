@@ -25,6 +25,8 @@ it('only references an active option when the option exists', async () => {
 
     const input = host.querySelector('[role="combobox"]')
     const activeOption = () => host.querySelector('[role="option"][aria-selected="true"]')
+    expect(host.textContent).toContain('Aegis')
+    expect(host.textContent).toContain('Fund Prospectus RAG')
     expect(activeOption()).not.toBeNull()
     expect(input.getAttribute('aria-activedescendant')).toBe(activeOption().id)
 
