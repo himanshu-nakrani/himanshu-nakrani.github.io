@@ -6,7 +6,6 @@ import { RESUME_URL } from '../lib/site'
 import { identity, socials } from '../onepager/content'
 import AegisExample from './AegisExample'
 
-const [currentRole, earlierRole] = experience
 const email = `mailto:${identity.email}`
 const profileLinks = socials.filter(({ label }) => label === 'GitHub' || label === 'LinkedIn')
 
@@ -32,7 +31,7 @@ export default function FolioHome() {
       <header className="mast" id="about">
         <h1>Himanshu <i>Nakrani</i></h1>
         <div className="mast-intro">
-          <p className="mast-role">{currentRole.role} at State Street</p>
+          <p className="mast-role">{identity.role} at State Street</p>
           <p className="mast-focus">I build LLM systems for querying financial data, retrieving documents, and running AI agents.</p>
           <div className="folio-links">
             <a href={RESUME_URL}>Résumé <Arrow /></a>
@@ -66,7 +65,7 @@ export default function FolioHome() {
       </HomeIndex>
       <div className="home-background">
         <HomeIndex id="home-experience-title" title="Experience" to="/experience" linkText="Full experience">
-          {[currentRole, earlierRole].map(({ role, company, period }) => (
+          {experience.slice(0, 2).map(({ role, company, period }) => (
             <li key={company} className="home-index-entry home-index-row">
               <span className="home-row-main">
                 <span className="home-row-title">{company}</span>

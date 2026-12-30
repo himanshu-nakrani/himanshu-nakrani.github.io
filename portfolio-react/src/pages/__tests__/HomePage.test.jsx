@@ -5,6 +5,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { expect, it, vi } from 'vitest'
+import { experience } from '../../data/experience'
 import HomePage from '../HomePage'
 
 it('renders the Aegis feature and contact links on Home', async () => {
@@ -28,6 +29,32 @@ it('renders the Aegis feature and contact links on Home', async () => {
     expect(container.querySelector('#highlights a').href).toBe('https://github.com/himanshu-nakrani/aegis')
     expect(container.querySelector('#contact a[href^="mailto:"]')).not.toBeNull()
   } finally {
+    act(() => root.unmount())
+    container.remove()
+    vi.unstubAllGlobals()
+  }
+})
+
+it('renders Home with fewer than two experience entries', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+  const removedEntries = experience.splice(1)
+
+  try {
+    await act(async () => {
+      root.render(
+        <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <HomePage />
+        </MemoryRouter>,
+      )
+    })
+
+    const section = container.querySelector('[aria-labelledby="home-experience-title"]')
+    expect(section.querySelectorAll('li')).toHaveLength(1)
+    expect(section.querySelector('li').textContent).toContain(experience[0].company)
+  } finally {
+    experience.push(...removedEntries)
     act(() => root.unmount())
     container.remove()
     vi.unstubAllGlobals()
