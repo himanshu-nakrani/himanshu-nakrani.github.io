@@ -160,7 +160,7 @@
 
 .project-search-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  grid-template-columns: minmax(16rem, 1fr) fit-content(36%);
   gap: 1rem;
   align-items: center;
   padding-block: .75rem;
@@ -169,6 +169,7 @@
 .folio .field-search { min-height: 44px; border-radius: 0; }
 
 .project-filter-status {
+  min-width: 0;
   color: var(--soft);
   font: .75rem/1.5 var(--font-mono);
 }
