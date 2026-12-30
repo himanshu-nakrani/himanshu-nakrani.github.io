@@ -20,8 +20,7 @@ import SmoothRoutes from './components/SmoothRoutes'
 import NotFoundPage from './pages/NotFoundPage'
 
 /**
- * Re-reads persisted theme/design-mode on navigation so the host app adopts
- * changes made by the standalone one-pager (which manages them directly).
+ * Sync explicit preferences on navigation, including changes from another tab.
  */
 function RouteSync({ onThemeSync, onDesignSync }) {
   const location = useLocation()
@@ -62,11 +61,11 @@ const lazyPages = {
   '/minimal': OnePager,
 }
 
-function ResolvedPage({ routeKey }) {
+function ResolvedPage({ routeKey, ...props }) {
   const loaded = getLoadedPage(routeKey)
-  if (loaded) return createElement(loaded)
+  if (loaded) return createElement(loaded, props)
   const LazyPage = lazyPages[routeKey]
-  return createElement(LazyPage)
+  return createElement(LazyPage, props)
 }
 
 function StandaloneScroll({ children }) {
@@ -140,7 +139,7 @@ export default function App() {
         <SmoothRoutes>
           <Route path="/demo/spotlight-card" element={<Standalone><SpotlightCardDemo /></Standalone>} />
           <Route path="/styleguide" element={<Standalone><StyleguidePage /></Standalone>} />
-          <Route path="/minimal" element={<Standalone><ResolvedPage routeKey="/minimal" /></Standalone>} />
+          <Route path="/minimal" element={<Standalone><ResolvedPage routeKey="/minimal" isDark={isDark} setIsDark={handleThemeChange} /></Standalone>} />
           <Route
             element={
               <MainLayout

@@ -1,7 +1,6 @@
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect } from 'react'
 
 import SEO from '../components/SEO'
-import { applyTheme, getPreferredTheme, THEME_STORAGE_KEY } from '../lib/theme'
 import { SkipLink } from './components/SkipLink'
 import Nav from './components/Nav'
 import Hero from './components/Hero'
@@ -22,9 +21,7 @@ import './onepager.css'
  * All styles are scoped under `.op`; page-level background is swapped via
  * the `op-active` class while this route is mounted.
  */
-export default function OnePager() {
-  const [isDark, setIsDark] = useState(() => getPreferredTheme() === 'dark')
-
+export default function OnePager({ isDark, setIsDark }) {
   // Take over the page shell (background, smooth scrolling) while mounted.
   useLayoutEffect(() => {
     const { documentElement: html, body } = document
@@ -38,23 +35,11 @@ export default function OnePager() {
     }
   }, [])
 
-  useLayoutEffect(() => {
-    applyTheme(isDark ? 'dark' : 'light')
-  }, [isDark])
-
-  const toggleTheme = () => {
-    setIsDark((prev) => {
-      const next = !prev
-      localStorage.setItem(THEME_STORAGE_KEY, next ? 'dark' : 'light')
-      return next
-    })
-  }
-
   return (
     <div className="op">
       <SEO />
       <SkipLink targetId="op-main-content" />
-      <Nav isDark={isDark} onThemeChange={toggleTheme} />
+      <Nav isDark={isDark} onThemeChange={() => setIsDark(!isDark)} />
 
       <main id="op-main-content" tabIndex={-1} style={{ outline: 'none' }}>
         <Hero />
