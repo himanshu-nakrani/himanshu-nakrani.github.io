@@ -411,11 +411,27 @@
   pointer-events: none;
 }
 
+.folio-home .mast-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1.5rem;
+  margin-top: 1rem;
+
+  & .mast-demo {
+    border: 1px solid var(--amber);
+    color: var(--paper);
+    background: var(--amber);
+    padding-inline: .8rem;
+    font-weight: 700;
+    &:hover { text-decoration-color: currentColor; }
+  }
+}
+
 .folio-home .mast-index {
   display: flex;
   flex-wrap: wrap;
   gap: .75rem clamp(1rem, 3vw, 2.25rem);
-  margin-top: 1.25rem;
 
   & div { display: flex; flex-direction: row-reverse; align-items: baseline; gap: .5rem; }
   & dt { font-size: .82rem; color: var(--soft); }
@@ -676,6 +692,8 @@
 }
 
 @media (max-width: 480px) {
+  .folio-home .mast { padding-bottom: 1.65rem; }
+  .folio-home .folio-work { row-gap: .9rem; }
   .folio-home .mast h1 {
     font-size: clamp(3.25rem, 18vw, 5.5rem);
 

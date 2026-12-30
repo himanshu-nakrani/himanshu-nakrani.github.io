@@ -58,10 +58,13 @@ export default function FolioHome() {
             {profileLinks.map(({ label, href }) => <a key={label} href={href}>{label} <Arrow /></a>)}
           </div>
         </div>
-        <dl className="mast-index">
-          <div><dt>Selected systems</dt><dd>{technicalCaseStudies.length}</dd></div>
-          <div><dt>Publications</dt><dd>{publications.length}</dd></div>
-        </dl>
+        <div className="mast-actions">
+          <Link className="mast-demo" to="/#highlights">Try the Aegis example <span aria-hidden="true">↓</span></Link>
+          <dl className="mast-index">
+            <div><dt>Selected systems</dt><dd>{technicalCaseStudies.length}</dd></div>
+            <div><dt>Publications</dt><dd>{publications.length}</dd></div>
+          </dl>
+        </div>
       </header>
       <section className="folio-work" id="highlights" aria-labelledby="featured-title">
         <div>

@@ -26,6 +26,7 @@ it('renders the Aegis feature and contact links on Home', async () => {
 
     expect(container.querySelector('h1').textContent).toBe('Himanshu Nakrani')
     expect(container.querySelector('#highlights h2').textContent).toBe('Aegis')
+    expect(container.querySelector('.mast-demo').getAttribute('href')).toBe('/#highlights')
     expect(container.querySelector('#highlights a').href).toBe('https://github.com/himanshu-nakrani/aegis')
     expect(container.querySelector('#contact a[href^="mailto:"]')).not.toBeNull()
   } finally {
@@ -84,7 +85,7 @@ it('includes the visible work link text in the Home link names', async () => {
       return copy.textContent.trim()
     }
     expect(workLinks.map(visibleText)).toEqual([
-      'Résumé', 'Email', 'GitHub', 'LinkedIn', 'View Aegis on GitHub', 'All projects',
+      'Résumé', 'Email', 'GitHub', 'LinkedIn', 'Try the Aegis example', 'View Aegis on GitHub', 'All projects',
       'Alpha CopilotText-to-SQL · FastAPI · Azure OpenAI',
       'Agent ForgeAI Agents · Google ADK · LangChain',
       'Fund Prospectus RAGRAG · OpenAI · pgvector',
@@ -93,7 +94,7 @@ it('includes the visible work link text in the Home link names', async () => {
       'CSCI 2025GRAFT: Graph-of-Thoughts based Reasoning and Augmentation for Finetuning Text-to-SQL',
       'himanshunakrani0@gmail.com',
     ])
-    expect(workLinks.slice(6, 13).map(link => link.getAttribute('href'))).toEqual([
+    expect(workLinks.slice(7, 14).map(link => link.getAttribute('href'))).toEqual([
       '/projects/alpha-copilot', '/projects/agent-forge', '/projects/fund-prospectus-rag',
       '/experience', '/research', '/research#paper-1', '/research#paper-2',
     ])
