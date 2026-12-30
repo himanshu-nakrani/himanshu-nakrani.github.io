@@ -7,7 +7,7 @@ import ProjectPreview from '../components/ProjectPreview'
 import SEO from '../components/SEO'
 import Tag from '../components/Tag'
 import CountValue from '../components/CountValue'
-import { aegis, projects, technicalCaseStudies } from '../data/projects'
+import { projects, technicalCaseStudies } from '../data/projects'
 import { getProjectAnchor } from '../lib/projectLinks'
 
 const FEATURED_TAGS = ['Text-to-SQL', 'RAG', 'LLM', 'FastAPI', 'AI Agents']
@@ -97,7 +97,7 @@ function ProjectCard({ item, index, onDetails, featured = false }) {
         </span>
       </div>
 
-      <ProjectPreview slug={caseStudySlug ?? (item.title === aegis.title ? 'aegis' : undefined)} />
+      <ProjectPreview slug={caseStudySlug ?? item.anchor.slice('project-'.length)} />
       <p className="project-card__desc">{item.desc}</p>
       <div className="project-card__metrics">
         <MetricStrip metrics={item.metrics} compact limit={featured ? 3 : 2} />

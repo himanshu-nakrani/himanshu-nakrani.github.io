@@ -66,6 +66,15 @@ describe('project navigation', () => {
     expect(metrics.textContent).toContain('Deploy Cycle')
     expect(metrics.textContent).not.toContain('Production')
   })
+
+  it('keeps the WealthAI details action alongside its diagram', () => {
+    const host = document.createElement('div')
+    host.innerHTML = render(<ProjectsPage />, '/projects')
+
+    const card = host.querySelector('#project-wealthai')
+    expect(card.querySelector('.project-preview__legend').textContent).toContain('Narrative')
+    expect(card.querySelector('button[aria-label="View details for WealthAI"]')).not.toBeNull()
+  })
 })
 
 it('lets the status wrap a pasted unbroken query without shortening it', async () => {
