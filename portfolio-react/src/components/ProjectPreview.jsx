@@ -3,6 +3,8 @@ const previews = {
   'alpha-copilot': { labels: ['Query', 'Schema', 'SQL'], path: 'M24 61H92L124 25H182L214 61H272M92 61l32 35h58l32-35', points: [[24,61],[92,61],[153,25],[153,96],[272,61]] },
   'agent-forge': { labels: ['Builder', 'Engine', 'Trace'], path: 'M30 25H106L150 60H210L258 25M30 95H106L150 60M210 60l48 35', points: [[30,25],[30,95],[150,60],[258,25],[258,95]] },
   'fund-prospectus-rag': { labels: ['Documents', 'Search', 'Citations'], path: 'M26 25H72L125 60H182L225 25H270M26 95H72l53-35M182 60l43 35h45', points: [[26,25],[26,95],[154,60],[270,25],[270,95]] },
+  sourceful: { labels: ['Ingest', 'Retrieve', 'Cite'], path: 'M30 27h40v66H30zM70 60h42l25-31h50l25 31-25 31h-50l-25-31M212 60h26v-27h30M238 60v27h30', points: [[90,60],[162,29],[162,91],[238,60],[268,33],[268,87]] },
+  'tinymathreason-1b': { labels: ['Tokenize', 'Pretrain', 'Checkpoint'], path: 'M26 37h35v46h34V37h34v46h34V37h34v46h34V60h43', points: [[26,37],[95,83],[163,83],[231,83],[274,60]] },
 }
 
 export default function ProjectPreview({ slug }) {

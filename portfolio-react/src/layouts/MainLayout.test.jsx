@@ -12,6 +12,7 @@ it.each([
   '/experience',
   '/projects',
   '/projects/alpha-copilot',
+  '/projects/sourceful',
   '/research',
   '/research/llama-3b-reasoning',
   '/skills',

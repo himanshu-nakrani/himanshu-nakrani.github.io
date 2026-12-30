@@ -344,6 +344,30 @@ export const caseStudies = [
     tags: ['RAG', 'OpenAI', 'pgvector', 'PostgreSQL', 'FastAPI', 'LangChain'],
   },
 ]
+const sourceful = projects.find(({ title }) => title === 'Sourceful')
+
+export const sourcefulCaseStudy = {
+  slug: 'sourceful',
+  title: sourceful.title,
+  type: 'Document Q&A',
+  status: 'Open source',
+  summary: sourceful.desc,
+  problem: 'Give readers a way to ask questions across documents and open the cited passage to check an answer.',
+  metrics: [
+    { label: 'Ingestion stages', value: '6' },
+    { label: 'Analysis modes', value: '4' },
+    { label: 'Workspace roles', value: '4' },
+  ],
+  architecture: [
+    { id: 'ingest', label: 'Ingest documents', detail: 'Upload PDF or DOCX files. The ingestion pipeline queues, extracts, chunks, embeds and stores documents before marking them ready.' },
+    { id: 'retrieve', label: 'Retrieve evidence', detail: 'The FastAPI backend uses pgvector to find relevant document chunks for the requested analysis.' },
+    { id: 'answer', label: 'Stream cited answers', detail: 'Answers stream with page and excerpt citations. The notebook opens the corresponding page alongside the chat.' },
+  ],
+  implementationNotes: sourceful.features,
+  stack: sourceful.techStack,
+  links: { GitHub: sourceful.link, 'Live demo': sourceful.liveLink },
+}
+
 export const technicalCaseStudies = [
   {
     id: 'alpha-copilot',
@@ -500,4 +524,3 @@ export const technicalCaseStudies = [
     links: {},
   },
 ]
-

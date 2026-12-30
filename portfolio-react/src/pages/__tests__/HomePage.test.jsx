@@ -52,8 +52,8 @@ it('renders Home with fewer than two experience entries', async () => {
     })
 
     const section = container.querySelector('[aria-labelledby="home-experience-title"]')
-    expect(section.querySelectorAll('li')).toHaveLength(1)
-    expect(section.querySelector('li').textContent).toContain(experience[0].company)
+    expect(section.querySelectorAll('.home-index-list > li')).toHaveLength(1)
+    expect(section.querySelector('.home-index-list > li').textContent).toContain(experience[0].company)
   } finally {
     experience.push(...removedEntries)
     act(() => root.unmount())
@@ -86,19 +86,28 @@ it('includes the visible work link text in the Home link names', async () => {
     }
     expect(workLinks.map(visibleText)).toEqual([
       'Résumé', 'Email', 'GitHub', 'LinkedIn', 'Try the Aegis example', 'View Aegis on GitHub', 'All projects',
-      'Alpha CopilotText-to-SQL · FastAPI · Azure OpenAI',
-      'Agent ForgeAI Agents · Google ADK · LangChain',
-      'Fund Prospectus RAGRAG · OpenAI · pgvector',
+      'Read case study: Agent Forge',
+      'Read case study: Alpha Copilot',
+      'Read case study: Sourceful',
+      'Read case study: TinyMathReason-1B',
       'Full experience', 'Research index',
-      'FLLM 2025GoT4SQL-DA: A Graph-of-Thoughts Framework for Scalable Text-to-SQL Data Augmentation',
-      'CSCI 2025GRAFT: Graph-of-Thoughts based Reasoning and Augmentation for Finetuning Text-to-SQL',
-      'himanshunakrani0@gmail.com',
+      'GoT4SQL-DA: A Graph-of-Thoughts Framework for Scalable Text-to-SQL Data Augmentation',
+      'GRAFT: Graph-of-Thoughts based Reasoning and Augmentation for Finetuning Text-to-SQL',
+      'Email me', 'himanshunakrani0@gmail.com', 'Download résumé',
     ])
-    expect(workLinks.slice(7, 14).map(link => link.getAttribute('href'))).toEqual([
-      '/projects/alpha-copilot', '/projects/agent-forge', '/projects/fund-prospectus-rag',
+    expect(workLinks.slice(7, 15).map(link => link.getAttribute('href'))).toEqual([
+      '/projects/agent-forge', '/projects/alpha-copilot', '/projects/sourceful', '/research/tinymathreason-1b',
       '/experience', '/research', '/research#paper-1', '/research#paper-2',
     ])
     expect(container.querySelector('#home-experience-title + a').closest('section').textContent).toContain('Technocolabs Software Inc.')
+    expect([...container.querySelectorAll('.home-metric-strip strong')].map(node => node.textContent)).toEqual(['3+', '10+', '75%', '2'])
+    expect([...container.querySelectorAll('.home-career-track li')].map(node => node.textContent)).toEqual([
+      'Intern', 'Associate 2', 'Sr. Associate', 'Emerging Lead',
+    ])
+    const evaluate = container.querySelector('.home-forge-steps li:last-child button')
+    await act(async () => evaluate.click())
+    expect(evaluate.getAttribute('aria-pressed')).toBe('true')
+    expect(container.querySelector('.home-forge [aria-live]').textContent).toContain('pass or fail')
 
     const mismatches = workLinks.flatMap(link => {
       const text = visibleText(link)

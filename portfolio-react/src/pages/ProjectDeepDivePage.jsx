@@ -8,6 +8,7 @@ import TechnicalArchitectureMap from '../components/TechnicalArchitectureMap'
 import AgentForgeTopology from '../components/AgentForgeTopology'
 import Tag from '../components/Tag'
 import { technicalCaseStudies } from '../data'
+import { sourcefulCaseStudy } from '../data/projects'
 
 /* ─── Shared style fragments ────────────────────────────── */
 const sectionLabel = {
@@ -156,7 +157,7 @@ function NotFound() {
 /* ─── Page ──────────────────────────────────────────────── */
 export default function ProjectDeepDivePage() {
   const { slug } = useParams()
-  const study = technicalCaseStudies.find(s => s.slug === slug)
+  const study = slug === sourcefulCaseStudy.slug ? sourcefulCaseStudy : technicalCaseStudies.find(s => s.slug === slug)
 
   if (!study) return <NotFound />
 
