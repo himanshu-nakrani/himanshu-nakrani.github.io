@@ -6,8 +6,8 @@ import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
+import FolioHome from '../components/FolioHome'
 import CapabilityRadar from '../components/CapabilityRadar'
-import HomeBentoDashboard from '../components/HomeBentoDashboard'
 import ProjectsPage from './ProjectsPage'
 
 function render(element, path = '/') {
@@ -17,15 +17,14 @@ function render(element, path = '/') {
 }
 
 describe('project navigation', () => {
-  it('links the Home project cards to their entries in Projects', () => {
-    const home = render(<HomeBentoDashboard />)
-
-    expect(home).toMatch(/href="\/projects#project-sourceful"[^>]*>View project/)
-    expect(home).toMatch(/href="\/projects#project-alpha-copilot"[^>]*>View project/)
-  })
-
   it('links the Capability Radar WealthAI evidence to its Projects entry', () => {
     expect(render(<CapabilityRadar />)).toMatch(/href="\/projects#project-wealthai"[^>]*>WealthAI/)
+  })
+
+  it('includes Aegis when following All projects from Home', () => {
+    const home = render(<FolioHome />)
+    const path = home.match(/href="([^"]+)">All projects/)[1]
+    expect(render(<ProjectsPage />, path)).toContain('id="project-aegis"')
   })
 
   it('reveals a named project outside the Production filter', () => {
@@ -35,11 +34,46 @@ describe('project navigation', () => {
     expect(projects).toContain('>Sourceful</h2>')
   })
 
+  it.each([
+    ['Agent Forge', 'agent-forge', 'Builder'],
+    ['Alpha Copilot', 'alpha-copilot', 'Query'],
+    ['Fund Prospectus RAG', 'fund-prospectus-rag', 'Documents'],
+    ['Sourceful', 'sourceful', 'Ingest'],
+  ])('shows the case-study link and diagram on the %s card', (title, slug, legend) => {
+    const host = document.createElement('div')
+    host.innerHTML = render(<ProjectsPage />, '/projects?filter=all')
+
+    const card = host.querySelector(`#project-${slug}`)
+    expect(card).not.toBeNull()
+    expect(card.querySelector(`a[aria-label="Deep dive into ${title}"]`)?.getAttribute('href')).toBe(`/projects/${slug}`)
+    expect(card.querySelector('.project-preview svg')).not.toBeNull()
+    expect(card.querySelector('.project-preview__legend')?.textContent).toContain(legend)
+  })
+
   it.each(['/projects', '/projects#project-unknown'])('defaults to Production for %s', (path) => {
     const projects = render(<ProjectsPage />, path)
 
     expect(projects).toContain('Showing 4 production systems')
     expect(projects).not.toContain('>Sourceful</h2>')
+  })
+
+  it('uses case-study metrics when the project record has none', () => {
+    const host = document.createElement('div')
+    host.innerHTML = render(<ProjectsPage />, '/projects')
+
+    const metrics = host.querySelector('#project-agent-forge .project-card__metrics')
+    expect(metrics.textContent).toContain('Trace Monitoring')
+    expect(metrics.textContent).toContain('Deploy Cycle')
+    expect(metrics.textContent).not.toContain('Production')
+  })
+
+  it('keeps the WealthAI details action alongside its diagram', () => {
+    const host = document.createElement('div')
+    host.innerHTML = render(<ProjectsPage />, '/projects')
+
+    const card = host.querySelector('#project-wealthai')
+    expect(card.querySelector('.project-preview__legend').textContent).toContain('Narrative')
+    expect(card.querySelector('button[aria-label="View details for WealthAI"]')).not.toBeNull()
   })
 })
 

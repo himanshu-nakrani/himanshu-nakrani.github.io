@@ -12,12 +12,14 @@ it.each([
   '/experience',
   '/projects',
   '/projects/alpha-copilot',
+  '/projects/sourceful',
   '/research',
   '/research/llama-3b-reasoning',
   '/skills',
   '/lab',
   '/profiles',
   '/minimal',
+  '/missing-page',
 ])('renders one main landmark with a skip target on %s', async (path) => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('fetch', async () => new Response(null, { status: 404 }))
@@ -33,6 +35,12 @@ it.each([
     await act(async () => root.render(<App />))
 
     expect(host.querySelector('h1')).not.toBeNull()
+    if (path === '/minimal') {
+      expect(host.querySelector('.folio')).toBeNull()
+    } else {
+      expect(host.querySelector('.folio .folio-nav')).not.toBeNull()
+      expect(host.querySelector('.ambient-atmosphere')).toBeNull()
+    }
     const landmarks = host.querySelectorAll('main, [role="main"]')
     expect(landmarks).toHaveLength(1)
 
@@ -46,6 +54,40 @@ it.each([
     host.remove()
     window.history.replaceState(null, '', originalPath)
     MotionGlobalConfig.skipAnimations = skipAnimations
+    vi.unstubAllGlobals()
+  }
+})
+
+it('marks the current overflow route and restores menu focus on Escape', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const focus = vi.spyOn(HTMLButtonElement.prototype, 'focus')
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+  const originalPath = window.location.href
+
+  try {
+    window.history.replaceState(null, '', '/skills')
+    await prefetchRoute('/skills')
+    await act(async () => root.render(<App />))
+
+    const menu = host.querySelector('.folio-menu > button')
+    expect(menu.classList.contains('is-current')).toBe(true)
+    await act(async () => menu.click())
+    expect(menu.getAttribute('aria-expanded')).toBe('true')
+    expect(host.querySelector('.folio-options [aria-current="page"]').textContent).toBe('Skills')
+    const search = host.querySelector('.folio-options button')
+    search.focus()
+    await act(async () => search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+    expect(menu.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(menu)
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true })
+    expect(window.location.pathname).toBe('/skills')
+    expect(menu.classList.contains('is-current')).toBe(true)
+  } finally {
+    await act(async () => root.unmount())
+    host.remove()
+    window.history.replaceState(null, '', originalPath)
+    focus.mockRestore()
     vi.unstubAllGlobals()
   }
 })

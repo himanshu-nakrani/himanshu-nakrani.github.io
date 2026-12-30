@@ -216,7 +216,7 @@ All text/background pairs meet WCAG 2.2 AA (4.5:1 body, 3:1 large text) in both 
 
 ### Switching Themes
 
-The app supports light/dark toggling via the `ThemeToggle` button in the navbar. Theme preference persists to localStorage.
+The app supports light/dark toggling in the System Notes navigation menu. Theme preference persists to localStorage.
 
 ### Adding a New Color Token
 

@@ -91,10 +91,10 @@ function LabContent({ hash, requestedModule, restoringScroll }) {
       <header className="editorial-page-header">
         <p className="editorial-kicker">[ 01 ] · Lab</p>
         <h1 className="editorial-page-title">
-          Demo lab for <span className="gradient-text">AI systems</span>.
+          <span className="editorial-emphasis">AI systems</span> demo lab
         </h1>
         <p className="editorial-page-lede">
-          Focused walkthroughs of AI system behavior.
+          Walk through how the systems retrieve information, run workflows, and train models.
         </p>
       </header>
 

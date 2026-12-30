@@ -1,7 +1,24 @@
 import { RESUME_URL } from '../lib/site'
 import { ALPHA_COPILOT, GITHUB_REPO_COUNT, LEETCODE_STATS } from './stats'
 
+export const aegis = {
+  icon: 'Bot',
+  title: 'Aegis',
+  desc: 'A visual workbench for building and testing AI agents.',
+  fullDesc: 'Build workflows on a canvas, run them against example inputs, and inspect where a guardrail changes the result.',
+  tags: ['AI Agents', 'Google ADK', 'FastAPI', 'Next.js'],
+  techStack: ['Google ADK', 'FastAPI', 'Next.js', 'React Flow', 'PostgreSQL'],
+  badge: null,
+  link: 'https://github.com/himanshu-nakrani/aegis',
+  features: [
+    'Connect agents, tools and guardrails on a canvas',
+    'Inspect individual steps in a run',
+    'Evaluate workflows against datasets',
+  ],
+}
+
 export const projects = [
+  aegis,
   {
     icon: 'Cloud',
     title: 'OpsPilot AWS',
@@ -29,7 +46,7 @@ export const projects = [
     badge: 'Production',
     link: null,
     metrics: [
-      { type: 'performance', value: '75%', label: 'Response Time Reduction' },
+      { type: 'performance', value: '75%', label: 'Latency reduction' },
       { type: 'users', value: ALPHA_COPILOT.totalUsers, label: 'Total Users' },
       { type: 'efficiency', value: '6-8s', label: 'Avg Query Time' },
     ],
@@ -327,6 +344,31 @@ export const caseStudies = [
     tags: ['RAG', 'OpenAI', 'pgvector', 'PostgreSQL', 'FastAPI', 'LangChain'],
   },
 ]
+const sourceful = projects.find(({ title }) => title === 'Sourceful')
+
+const sourcefulCaseStudy = {
+  id: 'sourceful',
+  slug: 'sourceful',
+  title: sourceful.title,
+  type: 'Document Q&A',
+  status: 'Open source',
+  summary: sourceful.desc,
+  problem: 'Give readers a way to ask questions across documents and open the cited passage to check an answer.',
+  metrics: [
+    { label: 'Ingestion stages', value: '6' },
+    { label: 'Analysis modes', value: '4' },
+    { label: 'Workspace roles', value: '4' },
+  ],
+  architecture: [
+    { id: 'ingest', label: 'Ingest documents', detail: 'Upload PDF or DOCX files. The ingestion pipeline queues, extracts, chunks, embeds and stores documents before marking them ready.' },
+    { id: 'retrieve', label: 'Retrieve evidence', detail: 'The FastAPI backend uses pgvector to find relevant document chunks for the requested analysis.' },
+    { id: 'answer', label: 'Stream cited answers', detail: 'Answers stream with page and excerpt citations. The notebook opens the corresponding page alongside the chat.' },
+  ],
+  implementationNotes: sourceful.features,
+  stack: sourceful.techStack,
+  links: { GitHub: sourceful.link, 'Live demo': sourceful.liveLink },
+}
+
 export const technicalCaseStudies = [
   {
     id: 'alpha-copilot',
@@ -336,7 +378,7 @@ export const technicalCaseStudies = [
     type: 'Enterprise Text-to-SQL + RAG',
     status: 'Production',
     organization: 'State Street Corporation',
-    role: 'AI Software Developer / Emerging Lead',
+    role: 'Senior AI Engineer / Emerging Lead',
     timeline: '2023–present',
     summary: 'Text-to-SQL assistant used across 10+ business units with 200+ total users over structured financial data.',
     metrics: [
@@ -389,7 +431,7 @@ export const technicalCaseStudies = [
     type: 'No-code AI Agent Builder',
     status: 'Production',
     organization: 'State Street Corporation',
-    role: 'AI Software Developer / Emerging Lead',
+    role: 'Senior AI Engineer / Emerging Lead',
     timeline: '2024–present',
     summary: 'No-code AI agent builder for designing, registering, deploying, tracing, and evaluating custom agents.',
     metrics: [
@@ -482,5 +524,5 @@ export const technicalCaseStudies = [
     demoModuleId: 'rag-retrieval-inspector',
     links: {},
   },
+  sourcefulCaseStudy,
 ]
-

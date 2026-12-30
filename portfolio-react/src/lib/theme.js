@@ -1,20 +1,14 @@
 import { getItem } from './storage'
 
 export const THEME_STORAGE_KEY = 'theme'
-export const DESIGN_STORAGE_KEY = 'design-mode'
 
 const THEME_META_SELECTOR = 'meta[name="theme-color"]'
-const DESIGN_MODES = new Set(['classic', 'instrument'])
 
 function updateThemeColor() {
   const meta = document.querySelector(THEME_META_SELECTOR)
   if (!meta) return
 
-  const { design, theme } = document.documentElement.dataset
-  const isDark = theme === 'dark'
-  meta.content = design === 'instrument'
-    ? (isDark ? '#12130f' : '#eee8dc')
-    : (isDark ? '#0d0d0f' : '#f5f0e8')
+  meta.content = document.documentElement.dataset.theme === 'dark' ? '#1b1c1e' : '#f7f1e5'
 }
 
 /**
@@ -29,19 +23,9 @@ export function getPreferredTheme() {
     return savedTheme
   }
 
-  // Default to light (cream) unless system prefers dark
+  if (window.location.pathname === '/') return 'dark'
+
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-}
-
-/**
- * Get selected design version from localStorage.
- * @returns 'classic' | 'instrument'
- */
-export function getPreferredDesignMode() {
-  if (typeof window === 'undefined') return 'instrument'
-
-  const savedDesignMode = getItem(DESIGN_STORAGE_KEY)
-  return DESIGN_MODES.has(savedDesignMode) ? savedDesignMode : 'instrument'
 }
 
 /**
@@ -58,23 +42,6 @@ export function applyTheme(theme) {
   } else {
     document.documentElement.removeAttribute('data-theme')
     document.documentElement.style.colorScheme = 'light'
-  }
-
-  updateThemeColor()
-}
-
-/**
- * Apply design version to document.
- * Instrument = default Living Research Instrument, Classic = previous application theme.
- * @param {string} designMode - 'classic' or 'instrument'
- */
-export function applyDesignMode(designMode) {
-  if (typeof document === 'undefined') return
-
-  if (designMode === 'instrument') {
-    document.documentElement.setAttribute('data-design', 'instrument')
-  } else {
-    document.documentElement.removeAttribute('data-design')
   }
 
   updateThemeColor()

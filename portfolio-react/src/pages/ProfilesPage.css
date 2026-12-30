@@ -382,7 +382,7 @@
     border-color var(--motion-duration-base) var(--motion-ease);
 }
 
-:root[data-design="instrument"] .kaggle-work-card {
+.folio .kaggle-work-card {
   border-radius: 4px;
   background:
     linear-gradient(180deg, var(--color-surface), color-mix(in srgb, var(--color-surface-raised) 38%, var(--color-surface)));

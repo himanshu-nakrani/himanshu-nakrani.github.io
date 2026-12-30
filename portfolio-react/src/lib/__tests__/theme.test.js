@@ -2,13 +2,10 @@ import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { Window } from 'happy-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { applyDesignMode, applyTheme } from '../theme'
+import { applyTheme, getPreferredTheme } from '../theme'
 
 const html = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8')
-const colors = {
-  classic: { light: '#f5f0e8', dark: '#0d0d0f' },
-  instrument: { light: '#eee8dc', dark: '#12130f' },
-}
+const colors = { light: '#f7f1e5', dark: '#1b1c1e' }
 let testWindow
 let themeScript
 
@@ -33,40 +30,38 @@ afterEach(async () => {
 describe.each(['light', 'dark'])('theme-color with OS %s', (osTheme) => {
   const matchMedia = (query) => ({ matches: query === `(prefers-color-scheme: ${osTheme})` })
 
-  it.each([
-    ['classic', 'light'],
-    ['classic', 'dark'],
-    ['instrument', 'light'],
-    ['instrument', 'dark'],
-  ])('uses stored %s %s before the app mounts', (design, theme) => {
-    const localStorage = { getItem: (key) => ({ theme, 'design-mode': design })[key] }
-    runInNewContext(themeScript, { document, localStorage, window: { matchMedia } })
+  it.each(['light', 'dark'])('uses stored %s before the app mounts', (theme) => {
+    const localStorage = { getItem: (key) => key === 'theme' ? theme : null }
+    runInNewContext(themeScript, { document, localStorage, window: { matchMedia, location: { pathname: '/projects' } } })
 
-    expect(effectiveThemeColor(matchMedia)).toBe(colors[design][theme])
-    expect(document.documentElement.dataset.design).toBe(design === 'instrument' ? design : undefined)
+    expect(effectiveThemeColor(matchMedia)).toBe(colors[theme])
     expect(document.documentElement.dataset.theme).toBe(theme === 'dark' ? theme : undefined)
   })
 
-  it('defaults to Instrument and the OS theme if storage is unavailable', () => {
-    const localStorage = { getItem: () => { throw new Error('Storage unavailable') } }
-    runInNewContext(themeScript, { document, localStorage, window: { matchMedia } })
+  it.each([[null, 'dark'], ['light', 'light'], ['dark', 'dark']])(
+    'keeps first paint and mounted Home in sync with saved theme %s',
+    (saved, expected) => {
+      const localStorage = { getItem: key => key === 'theme' ? saved : null }
+      const window = { matchMedia, location: { pathname: '/' }, localStorage }
+      vi.stubGlobal('window', window)
+      runInNewContext(themeScript, { document, localStorage, window })
+      expect(effectiveThemeColor(matchMedia)).toBe(colors[expected])
+      expect(getPreferredTheme()).toBe(expected)
+    },
+  )
 
-    expect(effectiveThemeColor(matchMedia)).toBe(colors.instrument[osTheme])
+  it('defaults to the OS theme if storage is unavailable', () => {
+    const localStorage = { getItem: () => { throw new Error('Storage unavailable') } }
+    runInNewContext(themeScript, { document, localStorage, window: { matchMedia, location: { pathname: '/projects' } } })
+
+    expect(effectiveThemeColor(matchMedia)).toBe(colors[osTheme])
   })
 
-  it.each(['classic', 'instrument'])('updates both ways when toggling theme in %s', (design) => {
-    applyDesignMode(design)
+  it('updates both ways when toggling theme', () => {
     for (const theme of ['dark', 'light']) {
       applyTheme(theme)
-      expect(effectiveThemeColor(matchMedia)).toBe(colors[design][theme])
+      expect(effectiveThemeColor(matchMedia)).toBe(colors[theme])
     }
   })
 
-  it.each(['dark', 'light'])('updates both ways when toggling design in %s', (theme) => {
-    applyTheme(theme)
-    for (const design of ['instrument', 'classic']) {
-      applyDesignMode(design)
-      expect(effectiveThemeColor(matchMedia)).toBe(colors[design][theme])
-    }
-  })
 })

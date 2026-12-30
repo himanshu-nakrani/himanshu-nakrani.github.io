@@ -1,6 +1,6 @@
 # Hi 👋, I'm Himanshu Nakrani
 
-**AI Software Developer** at State Street Corporation — building LLM-powered systems for financial data.
+**Senior AI Engineer** at State Street Corporation — building LLM-powered systems for financial data.
 
 ---
 

@@ -17,7 +17,7 @@ export default function About() {
           <Reveal>
             <div className="prose">
               <p>
-                I'm an <strong>AI Software Developer at State Street Corporation</strong>,
+                I'm a <strong>{identity.role} at {identity.company}</strong>,
                 building enterprise-grade LLM systems and AI agents for financial data —
                 including <strong>Alpha Copilot</strong>, a Text-to-SQL assistant serving 200+
                 total users, and <strong>Agent Forge</strong>, a no-code AI agent builder.

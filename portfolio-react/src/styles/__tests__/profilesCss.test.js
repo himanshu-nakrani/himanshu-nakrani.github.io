@@ -13,7 +13,7 @@ it('keeps Profiles ledger styles with the lazy Profiles page', () => {
     '.profile-ledger-row {',
     '.profile-ledger-row--featured',
     '.profile-ledger-row.profile-ledger-row--featured::before',
-    ':root[data-design="instrument"] .kaggle-work-card',
+    '.folio .kaggle-work-card',
     '.kaggle-work-grid {',
     '.activity-stream__track {',
   ]) {

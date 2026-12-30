@@ -156,7 +156,7 @@ function NotFound() {
 /* ─── Page ──────────────────────────────────────────────── */
 export default function ProjectDeepDivePage() {
   const { slug } = useParams()
-  const study = technicalCaseStudies.find(s => s.slug === slug)
+  const study = technicalCaseStudies.find(study => study.slug === slug)
 
   if (!study) return <NotFound />
 

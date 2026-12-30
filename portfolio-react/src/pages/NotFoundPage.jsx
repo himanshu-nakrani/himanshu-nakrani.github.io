@@ -5,18 +5,18 @@ import SEO from '../components/SEO'
 
 export default function NotFoundPage() {
   return (
-    <section className="mvp2-page">
+    <section className="mvp2-page folio-missing">
       <SEO
         title="Page not found | Himanshu Nakrani"
         description="This page may have moved or the address may be incorrect."
         noindex
       />
       <PageHeader
-        kicker="404"
+        kicker="404 / System Notes"
         title="Page not found"
         description="This page may have moved or the address may be incorrect."
       />
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)' }}>
+      <div className="folio-missing-actions">
         <Link to="/" className="btn btn--primary">
           <ArrowLeft size={15} aria-hidden="true" />
           Back to Home

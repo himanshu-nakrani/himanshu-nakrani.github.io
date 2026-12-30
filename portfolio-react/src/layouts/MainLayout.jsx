@@ -1,24 +1,21 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
-import AmbientAtmosphere from '../components/AmbientAtmosphere'
-import Navbar from '../components/Navbar'
+import FolioNav from '../components/FolioNav'
+import '../styles/folio.css'
 import SkipLink from '../components/SkipLink'
 import BackToTop from '../components/BackToTop'
-import CursorHalo from '../components/CursorHalo'
-import ScrollProgressRail from '../components/ScrollProgressRail'
-import CmdKHint from '../components/CmdKHint'
 import ContextualRouteTransition from '../components/ContextualRouteTransition'
 import RouteLoadingBar from '../components/RouteLoadingBar'
 import { shouldHandleCommandPaletteShortcut } from '../lib/commandPaletteShortcut'
-import { DesignModeContext } from '../lib/designMode'
 import { installLinkPrefetching, warmPrimaryRoutes } from '../lib/routePrefetch'
 
 const CommandPalette = lazy(() => import('../components/CommandPalette'))
 
 
-export default function MainLayout({ isDark, setIsDark, designMode, setDesignMode }) {
+export default function MainLayout({ isDark, setIsDark }) {
   const location = useLocation()
+
   const [commandPaletteLoaded, setCommandPaletteLoaded] = useState(false)
   const toggleTheme = useCallback(() => setIsDark(!isDark), [isDark, setIsDark])
 
@@ -44,33 +41,33 @@ export default function MainLayout({ isDark, setIsDark, designMode, setDesignMod
   return (
     <>
       <SkipLink targetId="main-content" />
-      <div className="app-shell">
-        <AmbientAtmosphere enableAnimation />
-        <CursorHalo />
-        <ScrollProgressRail />
+      <div className="app-shell folio">
         {commandPaletteLoaded && (
           <Suspense fallback={null}>
             <CommandPalette toggleTheme={toggleTheme} initiallyOpen />
           </Suspense>
         )}
-        <CmdKHint />
         <div className="app-shell-content">
-          <Navbar
-            isDark={isDark}
-            setIsDark={setIsDark}
-            designMode={designMode}
-            setDesignMode={setDesignMode}
-          />
+          <FolioNav isDark={isDark} setIsDark={setIsDark} />
 
           <main id="main-content" tabIndex={-1} style={{ outline: 'none' }}>
             <Suspense fallback={<RouteLoadingBar />}>
-              <DesignModeContext.Provider value={designMode}>
-                <ContextualRouteTransition />
-              </DesignModeContext.Provider>
+              <ContextualRouteTransition />
             </Suspense>
           </main>
 
-          <BackToTop />
+          {location.pathname !== '/' && (
+            <>
+              <footer className="folio-footer">
+                <span className="folio-label">System Notes / Himanshu Nakrani</span>
+                <div>
+                  <Link to="/">Home</Link>
+                  <Link to="/#contact">Contact</Link>
+                </div>
+              </footer>
+              <BackToTop />
+            </>
+          )}
         </div>
       </div>
     </>

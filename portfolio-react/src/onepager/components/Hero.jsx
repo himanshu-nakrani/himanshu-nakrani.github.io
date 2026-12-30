@@ -7,7 +7,7 @@ import { useCountUp } from '../hooks/useCountUp'
 
 function Stat({ value, label }) {
   const [active, setActive] = useState(false)
-  const { value: count, suffix } = useCountUp(value, { active })
+  const { prefix, value: count, suffix } = useCountUp(value, { active })
 
   return (
     <motion.div
@@ -19,6 +19,7 @@ function Stat({ value, label }) {
       transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
     >
       <span className="stat__value">
+        {prefix}
         <motion.span>{count}</motion.span>
         <span style={{ color: 'var(--color-accent)' }}>{suffix}</span>
       </span>
@@ -54,8 +55,8 @@ export default function Hero() {
             Open to opportunities
           </span>
           <span className="hero__meta-right mono">
-            <span>AI Software Developer</span>
-            <span>State Street Corporation</span>
+            <span>{identity.role}</span>
+            <span>{identity.company}</span>
           </span>
         </motion.div>
 

@@ -3,14 +3,11 @@ import { createElement, lazy, Suspense, useEffect, useLayoutEffect, useState } f
 import { BrowserRouter, Navigate, Route, useLocation } from 'react-router-dom'
 
 import {
-  applyDesignMode,
   applyTheme,
-  DESIGN_STORAGE_KEY,
-  getPreferredDesignMode,
   getPreferredTheme,
   THEME_STORAGE_KEY,
 } from './lib/theme'
-import { setItem } from './lib/storage'
+import { getItem, setItem } from './lib/storage'
 import { getLoadedPage, routeImporters } from './lib/routePrefetch'
 import { useDisplayRoute } from './lib/displayLocation'
 import { restoreScrollPosition } from './lib/restoreScrollPosition'
@@ -20,16 +17,16 @@ import SmoothRoutes from './components/SmoothRoutes'
 import NotFoundPage from './pages/NotFoundPage'
 
 /**
- * Re-reads persisted theme/design-mode on navigation so the host app adopts
- * changes made by the standalone one-pager (which manages them directly).
+ * Sync explicit preferences on navigation, including changes from another tab.
  */
-function RouteSync({ onThemeSync, onDesignSync }) {
+function RouteSync({ onThemeSync }) {
   const location = useLocation()
 
   useEffect(() => {
-    onThemeSync(getPreferredTheme() === 'dark')
-    onDesignSync(getPreferredDesignMode())
-  }, [location.pathname, onThemeSync, onDesignSync])
+    // Keep the initial palette across routes unless a user chose a theme.
+    const savedTheme = getItem(THEME_STORAGE_KEY)
+    if (savedTheme === 'dark' || savedTheme === 'light') onThemeSync(savedTheme === 'dark')
+  }, [location.pathname, onThemeSync])
 
   return null
 }
@@ -60,11 +57,11 @@ const lazyPages = {
   '/minimal': OnePager,
 }
 
-function ResolvedPage({ routeKey }) {
+function ResolvedPage({ routeKey, ...props }) {
   const loaded = getLoadedPage(routeKey)
-  if (loaded) return createElement(loaded)
+  if (loaded) return createElement(loaded, props)
   const LazyPage = lazyPages[routeKey]
-  return createElement(LazyPage)
+  return createElement(LazyPage, props)
 }
 
 function StandaloneScroll({ children }) {
@@ -90,16 +87,11 @@ function Standalone({ children }) {
 
 export default function App() {
   const [isDark, setIsDark] = useState(() => getPreferredTheme() === 'dark')
-  const [designMode, setDesignMode] = useState(() => getPreferredDesignMode())
   const [analyticsComponents, setAnalyticsComponents] = useState(null)
 
   useLayoutEffect(() => {
     applyTheme(isDark ? 'dark' : 'light')
   }, [isDark])
-
-  useLayoutEffect(() => {
-    applyDesignMode(designMode)
-  }, [designMode])
 
   useEffect(() => {
     const mountAnalytics = () => {
@@ -126,26 +118,19 @@ export default function App() {
     setItem(THEME_STORAGE_KEY, newIsDark ? 'dark' : 'light')
   }
 
-  const handleDesignModeChange = (newDesignMode) => {
-    setDesignMode(newDesignMode)
-    setItem(DESIGN_STORAGE_KEY, newDesignMode)
-  }
-
   return (
     <>
       <BrowserRouter>
-        <RouteSync onThemeSync={setIsDark} onDesignSync={setDesignMode} />
+        <RouteSync onThemeSync={setIsDark} />
         <SmoothRoutes>
           <Route path="/demo/spotlight-card" element={<Standalone><SpotlightCardDemo /></Standalone>} />
           <Route path="/styleguide" element={<Standalone><StyleguidePage /></Standalone>} />
-          <Route path="/minimal" element={<Standalone><ResolvedPage routeKey="/minimal" /></Standalone>} />
+          <Route path="/minimal" element={<Standalone><ResolvedPage routeKey="/minimal" isDark={isDark} setIsDark={handleThemeChange} /></Standalone>} />
           <Route
             element={
               <MainLayout
                 isDark={isDark}
                 setIsDark={handleThemeChange}
-                designMode={designMode}
-                setDesignMode={handleDesignModeChange}
               />
             }
           >

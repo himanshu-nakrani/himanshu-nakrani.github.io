@@ -31,6 +31,7 @@ describe.each([
     '.status-line',
     '.hero__meta-right',
     '.hero__typing',
+    '.hero__bio',
     '.hero__caption',
     '.stat__label',
   ])('%s meets WCAG AA for normal text', (selector) => {

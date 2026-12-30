@@ -106,7 +106,9 @@ it('clears the 404 title and noindex when leaving for the standalone one-pager',
       expect(container.querySelector('#op-main-content')).not.toBeNull()
       expect(robotsContent()).toBeUndefined()
     })
-    expect(document.title).toBe('Himanshu Nakrani - AI Software Developer')
+    expect(document.title).toBe('Himanshu Nakrani - Senior AI Engineer')
+    expect(container.querySelector('.hero__meta-right').textContent).toContain('Senior AI Engineer')
+    expect(container.querySelector('.hero__stats .stat__value').textContent).toBe('3.5+')
     expect(canonicalHref()).toBe('https://www.himanshunakrani.me/minimal')
   } finally {
     MotionGlobalConfig.skipAnimations = skipAnimations
@@ -118,4 +120,28 @@ it('shows the not-found page at the retired 3D nav demo URL', async () => {
 
   expect(main?.querySelector('h1')?.textContent).toBe('Page not found')
   expect(main.querySelector('a[href="/"]')?.textContent).toBe('Back to Home')
+})
+
+it('keeps a single theme through Minimal and applies the first Home toggle', async () => {
+  const skipAnimations = MotionGlobalConfig.skipAnimations
+  MotionGlobalConfig.skipAnimations = true
+  localStorage.removeItem('theme')
+  try {
+    await renderPath('/')
+    await vi.waitFor(() => expect(container.querySelector('.folio-home')).not.toBeNull())
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    await navigate('/minimal')
+    await vi.waitFor(() => expect(container.querySelector('#op-main-content')).not.toBeNull())
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    await navigate('/')
+    await vi.waitFor(() => expect(container.querySelector('.folio-home')).not.toBeNull())
+    act(() => container.querySelector('.folio-menu button').click())
+    const toggle = [...container.querySelectorAll('.folio-options button')].find(button => button.textContent === 'Light theme')
+    act(() => toggle.click())
+    expect(document.documentElement.dataset.theme).toBeUndefined()
+    expect(localStorage.getItem('theme')).toBe('light')
+  } finally {
+    localStorage.removeItem('theme')
+    MotionGlobalConfig.skipAnimations = skipAnimations
+  }
 })

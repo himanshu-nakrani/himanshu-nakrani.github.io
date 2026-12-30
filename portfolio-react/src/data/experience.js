@@ -1,6 +1,8 @@
+import { CURRENT_ROLE } from '../lib/site'
+
 export const experience = [
   {
-    role: 'AI Software Developer',
+    role: CURRENT_ROLE,
     company: 'State Street Corporation',
     location: 'Hyderabad, India',
     period: 'Jan 2023 – Present',

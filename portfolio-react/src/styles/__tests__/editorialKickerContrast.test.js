@@ -40,10 +40,8 @@ function extractToken(blockBody, tokenName) {
 }
 
 const THEME_BLOCKS = [
-  { name: 'Classic / light', selector: ':root' },
-  { name: 'Classic / dark', selector: ':root[data-theme="dark"]' },
-  { name: 'Instrument / light', selector: ':root[data-design="instrument"]' },
-  { name: 'Instrument / dark', selector: ':root[data-design="instrument"][data-theme="dark"]' },
+  { name: 'Aegis / light', selector: ':root' },
+  { name: 'Aegis / dark', selector: ':root[data-theme="dark"]' },
 ]
 
 describe('editorial kicker contrast', () => {

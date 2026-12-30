@@ -46,14 +46,11 @@ function luminance(channels) {
 }
 
 it.each([
-  { design: 'classic', theme: 'light' },
-  { design: 'classic', theme: 'dark' },
-  { design: 'instrument', theme: 'light' },
-  { design: 'instrument', theme: 'dark' },
-])('editorial chip text meets WCAG AA in $design / $theme', ({ design, theme }) => {
+  { theme: 'light' },
+  { theme: 'dark' },
+])('editorial chip text meets WCAG AA in $theme', ({ theme }) => {
   const { document } = new Window()
   const root = document.documentElement
-  if (design === 'instrument') root.dataset.design = design
   if (theme === 'dark') root.dataset.theme = theme
   const chip = document.body.appendChild(document.createElement('span'))
   chip.className = 'editorial-chip'
@@ -76,13 +73,11 @@ it.each([
 })
 
 const projectStatusCases = [
-  { design: 'classic', theme: 'light' },
-  { design: 'classic', theme: 'dark' },
-  { design: 'instrument', theme: 'light' },
-  { design: 'instrument', theme: 'dark' },
+  { theme: 'light' },
+  { theme: 'dark' },
 ].flatMap(mode => technicalCaseStudies.map(({ slug, status }) => ({ ...mode, slug, status })))
 
-it.each(projectStatusCases)('$slug status chip meets WCAG AA in $design / $theme', async ({ design, theme, slug, status }) => {
+it.each(projectStatusCases)('$slug status chip meets WCAG AA in $theme', async ({ theme, slug, status }) => {
   const html = renderToStaticMarkup(
     createElement(MemoryRouter, { initialEntries: [`/projects/${slug}`] },
       createElement(Routes, null,
@@ -94,7 +89,6 @@ it.each(projectStatusCases)('$slug status chip meets WCAG AA in $design / $theme
   try {
     const { document } = window
     const root = document.documentElement
-    if (design === 'instrument') root.dataset.design = design
     if (theme === 'dark') root.dataset.theme = theme
     document.body.innerHTML = html
     const chip = [...document.querySelectorAll('.article-hero .editorial-chip')]

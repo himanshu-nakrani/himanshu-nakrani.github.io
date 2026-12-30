@@ -1,5 +1,6 @@
 /** Shared profile / product stats — single source for bot updates and UI copy. */
 export const GITHUB_REPO_COUNT = 46
+export const YEARS_OF_EXPERIENCE = '3.5+'
 
 export const LEETCODE_STATS = {
   username: 'himanshunakrani0',

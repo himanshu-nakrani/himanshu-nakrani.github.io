@@ -1,36 +1,53 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useLocation, useOutlet } from 'react-router-dom'
+import { useLocation, useNavigationType, useOutlet } from 'react-router-dom'
 import { useDisplayRoute } from '../lib/displayLocation'
 import { restoreScrollPosition } from '../lib/restoreScrollPosition'
 import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
 
 const FADE_MS = 180
+const FOCUSABLE = '[tabindex], a[href], area[href], button, input, select, textarea, iframe, summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"])'
 
-const routeMeta = (pathname) => {
-  if (pathname.startsWith('/projects/')) return 'architecture'
-  if (pathname.startsWith('/research/')) return 'telemetry'
-  if (pathname === '/experience') return 'trajectory'
-  if (pathname === '/profiles') return 'signal'
-  if (pathname === '/research') return 'experiment'
-  if (pathname === '/projects') return 'systems'
-  if (pathname === '/skills') return 'stack'
-  if (pathname === '/lab') return 'prototype'
-  return 'signal-field'
+function focusHashTarget(target) {
+  const previous = document.activeElement
+  const addedTabIndex = !target.matches(FOCUSABLE)
+  if (addedTabIndex) target.tabIndex = -1
+  target.focus({ preventScroll: true })
+
+  return () => {
+    if (document.activeElement === target) {
+      if (previous !== target && previous?.isConnected) previous.focus?.({ preventScroll: true })
+      if (document.activeElement === target) target.blur()
+    }
+    if (addedTabIndex && target.getAttribute('tabindex') === '-1') target.removeAttribute('tabindex')
+  }
 }
 
 export default function ContextualRouteTransition() {
   const live = useLocation()
+  const liveNavigationType = useNavigationType()
   const display = useDisplayRoute()
   const outlet = useOutlet()
   const reduceMotion = usePrefersReducedMotion()
   const { pathname, hash, key } = display?.location ?? live
+  const navigationType = display?.navigationType ?? liveNavigationType
   const scrollPosition = display?.scrollPosition
   const finishRestoration = display?.finishRestoration
   const outletRef = useRef(outlet)
+  const releaseHashFocus = useRef()
   const [view, setView] = useState(() => ({ pathname, node: outlet }))
   const [shown, setShown] = useState(true)
 
   outletRef.current = outlet
+
+  useLayoutEffect(() => () => {
+    releaseHashFocus.current?.()
+    releaseHashFocus.current = undefined
+  }, [])
+
+  useLayoutEffect(() => {
+    releaseHashFocus.current?.()
+    releaseHashFocus.current = undefined
+  }, [hash, key, pathname])
 
   useLayoutEffect(() => {
     if (view.pathname !== pathname) return
@@ -48,7 +65,10 @@ export default function ContextualRouteTransition() {
     )
     const top = target.getBoundingClientRect().top + window.scrollY - navbarHeight - 8
     window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' })
-  }, [finishRestoration, hash, key, pathname, reduceMotion, scrollPosition, view.pathname])
+    if ((navigationType === 'PUSH' || navigationType === 'REPLACE') && !releaseHashFocus.current && typeof target.focus === 'function') {
+      releaseHashFocus.current = focusHashTarget(target)
+    }
+  }, [finishRestoration, hash, key, navigationType, pathname, reduceMotion, scrollPosition, view.pathname])
 
   useEffect(() => {
     if (pathname === view.pathname) return undefined
@@ -70,8 +90,7 @@ export default function ContextualRouteTransition() {
   }, [pathname, reduceMotion, view.pathname])
 
   return (
-    <div className={`context-route context-route--${routeMeta(view.pathname)}${shown ? '' : ' is-fading'}`}>
-      <div className="context-route__accent" aria-hidden="true" key={view.pathname} />
+    <div className={`context-route${shown ? '' : ' is-fading'}`}>
       {view.node}
     </div>
   )

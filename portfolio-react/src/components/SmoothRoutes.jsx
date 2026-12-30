@@ -20,7 +20,7 @@ export default function SmoothRoutes({ children }) {
   const navigationType = useNavigationType()
   const positions = useRef(new Map())
   const pendingRestoration = useRef()
-  const [display, setDisplay] = useState(() => ({ location, scrollPosition: undefined }))
+  const [display, setDisplay] = useState(() => ({ location, navigationType, scrollPosition: undefined }))
   const displayLocation = display.location
   const [waiting, setWaiting] = useState(false)
   const finishRestoration = useCallback((position) => {
@@ -44,7 +44,7 @@ export default function SmoothRoutes({ children }) {
       }
       const scrollPosition = navigationType === 'POP' ? positions.current.get(scrollKey(location)) : undefined
       pendingRestoration.current = scrollPosition
-      setDisplay({ location, scrollPosition })
+      setDisplay({ location, navigationType, scrollPosition })
     }
 
     const samePage = location.pathname === displayLocation.pathname

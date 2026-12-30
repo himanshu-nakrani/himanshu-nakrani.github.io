@@ -24,9 +24,9 @@ function PublicationRow({ pub, index }) {
   const year = pub.venue.match(/\b\d{4}\b/)?.[0] || '2025'
 
   return (
-    <motion.article ref={ref} id={`paper-${index + 1}`} className="record-card" {...motionProps(reduceMotion, inView, index * 0.04)}>
+    <motion.article ref={ref} id={`paper-${index + 1}`} className="record-card publication-card" {...motionProps(reduceMotion, inView, index * 0.04)}>
       <div className="ledger-header">
-        <span className="ledger-title">{pub.venue}</span>
+        <span className="ledger-title"><FileText size={15} aria-hidden="true" /> {pub.venue}</span>
         <span className="ledger-meta">{year}</span>
       </div>
       {pub.link ? (
@@ -88,10 +88,10 @@ export default function ResearchPage() {
         <header className="editorial-page-header">
           <p className="editorial-kicker">[ 01 ] · Research</p>
           <h1 className="editorial-page-title">
-            Publications on <span className="gradient-text">structured reasoning</span>.
+            Research on <span className="editorial-emphasis">structured reasoning</span>
           </h1>
           <p className="editorial-page-lede">
-            Structured reasoning, Text-to-SQL, and model training.
+            Papers and experiments on Text-to-SQL, reasoning, and model training.
           </p>
         </header>
 

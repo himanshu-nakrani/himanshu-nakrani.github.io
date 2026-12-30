@@ -3,17 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Himanshu Nakrani - AI Software Developer</title>
-    <meta name="description" content="AI Software Developer at State Street Corporation. Building production LLM systems: Text-to-SQL, RAG, and AI agents." />
+    <title>Himanshu Nakrani - Senior AI Engineer</title>
+    <meta name="description" content="Senior AI Engineer at State Street Corporation. Building production LLM systems: Text-to-SQL, RAG, and AI agents." />
     <link rel="canonical" href="https://www.himanshunakrani.me/" />
-    <meta property="og:title" content="Himanshu Nakrani - AI Software Developer" />
-    <meta property="og:description" content="AI Software Developer at State Street Corporation. Building production LLM systems: Text-to-SQL, RAG, and AI agents." />
+    <meta property="og:title" content="Himanshu Nakrani - Senior AI Engineer" />
+    <meta property="og:description" content="Senior AI Engineer at State Street Corporation. Building production LLM systems: Text-to-SQL, RAG, and AI agents." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://www.himanshunakrani.me/" />
     <meta property="og:image" content="https://www.himanshunakrani.me/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Himanshu Nakrani - AI Software Developer" />
-    <meta name="twitter:description" content="AI Software Developer at State Street Corporation. Building production LLM systems: Text-to-SQL, RAG, and AI agents." />
+    <meta name="twitter:title" content="Himanshu Nakrani - Senior AI Engineer" />
+    <meta name="twitter:description" content="Senior AI Engineer at State Street Corporation. Building production LLM systems: Text-to-SQL, RAG, and AI agents." />
     <meta name="twitter:image" content="https://www.himanshunakrani.me/og-image.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,28 +22,23 @@
       href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     />
     <link rel="icon" href="/favicon.svg?v=20260704" type="image/svg+xml" />
-    <meta name="theme-color" content="#eee8dc" />
+    <meta name="theme-color" content="#f7f1e5" />
     <meta name="color-scheme" content="dark light" />
     <!-- Blocking theme script: runs before first paint to prevent FOUC -->
     <script>
       (function () {
         var storedTheme;
-        var storedDesign;
         try {
           storedTheme = localStorage.getItem('theme');
-          storedDesign = localStorage.getItem('design-mode');
         } catch (e) {}
 
+        var isHome = window.location.pathname === '/';
         var isDark = storedTheme === 'dark' ||
-          (storedTheme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-        var isInstrument = storedDesign !== 'classic';
+          (storedTheme !== 'light' && (isHome || window.matchMedia('(prefers-color-scheme: dark)').matches));
         var root = document.documentElement;
         if (isDark) root.setAttribute('data-theme', 'dark');
-        if (isInstrument) root.setAttribute('data-design', 'instrument');
         root.style.colorScheme = isDark ? 'dark' : 'light';
-        document.querySelector('meta[name="theme-color"]').content = isInstrument
-          ? (isDark ? '#12130f' : '#eee8dc')
-          : (isDark ? '#0d0d0f' : '#f5f0e8');
+        document.querySelector('meta[name="theme-color"]').content = isDark ? '#1b1c1e' : '#f7f1e5';
       })();
     </script>
   </head>

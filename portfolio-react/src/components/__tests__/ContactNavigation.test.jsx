@@ -28,7 +28,8 @@ afterEach(() => {
 it.each([
   { reduced: false, behavior: 'smooth' },
   { reduced: true, behavior: 'auto' },
-])('scrolls to Contact after one cross-page click ($behavior)', async ({ reduced, behavior }) => {
+  { reduced: true, behavior: 'auto', footer: true },
+])('scrolls to Contact after one cross-page click (%j)', async ({ reduced, behavior, footer }) => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'] })
   vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
@@ -46,7 +47,7 @@ it.each([
     root.render(
       <MemoryRouter initialEntries={['/research']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <SmoothRoutes>
-          <Route element={<MainLayout isDark designMode="classic" />}>
+          <Route element={<MainLayout isDark />}>
             <Route path="/research" element={<h1>Research</h1>} />
             <Route path="/" element={
               <section id="contact" ref={(node) => {
@@ -60,7 +61,12 @@ it.each([
   })
   scrollTo.mockClear()
 
-  await act(async () => host.querySelector('a[href="/#contact"]').click())
+  if (footer) {
+    await act(async () => host.querySelector('.folio-footer a[href="/#contact"]').click())
+  } else {
+    await act(async () => host.querySelector('.folio-menu > button').click())
+    await act(async () => host.querySelector('a[href="/#contact"]').click())
+  }
   if (!reduced) {
     await act(async () => vi.advanceTimersByTimeAsync(64))
     expect(host.querySelector('.context-route.is-fading h1')?.textContent).toBe('Research')

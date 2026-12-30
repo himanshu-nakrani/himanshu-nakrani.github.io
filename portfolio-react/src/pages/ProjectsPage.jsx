@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-mot
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowRight, ExternalLink, Lock, Search, X } from 'lucide-react'
 import DataIcon from '../components/DataIcon'
+import ProjectPreview from '../components/ProjectPreview'
 import SEO from '../components/SEO'
 import Tag from '../components/Tag'
 import CountValue from '../components/CountValue'
@@ -10,7 +11,7 @@ import { projects, technicalCaseStudies } from '../data/projects'
 import { getProjectAnchor } from '../lib/projectLinks'
 
 const FEATURED_TAGS = ['Text-to-SQL', 'RAG', 'LLM', 'FastAPI', 'AI Agents']
-const deepDiveSlugs = new Set(technicalCaseStudies.map((study) => study.slug))
+const caseStudiesByTitle = new Map(technicalCaseStudies.map(study => [study.title, study]))
 
 const statusIndex = [
   { id: 'All', name: 'All work', value: String(projects.length), meta: 'In the index' },
@@ -22,21 +23,19 @@ const statusIndex = [
 
 // ⚡ Bolt Optimization: Pre-compute static lowercased strings outside of render cycle
 // to prevent O(n) object allocations and redundant transformations inside the filter loop.
-const PROJECTS_WITH_SEARCH = projects.map(p => ({
-  ...p,
-  anchor: getProjectAnchor(p.title),
-  _searchKey: `${p.title} ${p.desc}`.toLowerCase(),
-  // ⚡ Bolt Optimization: Pre-compute Set for tags to allow O(1) lookup in filter loop
-  // instead of using Array.includes() which would cause O(N x M) time complexity
-  _tagsSet: new Set(p.tags || []),
-}))
-
-function getDeepDiveSlug(title) {
-  const slug = title.toLowerCase().replace(/\s+/g, '-')
-  if (deepDiveSlugs.has(slug)) return slug
-  const match = technicalCaseStudies.find((study) => study.title === title)
-  return match ? match.slug : null
-}
+const PROJECTS_WITH_SEARCH = projects.map(p => {
+  const study = caseStudiesByTitle.get(p.title)
+  return {
+    ...p,
+    anchor: getProjectAnchor(p.title),
+    caseStudySlug: study?.slug,
+    metrics: p.metrics ?? study?.metrics?.filter(({ label }) => label !== 'Status'),
+    _searchKey: `${p.title} ${p.desc}`.toLowerCase(),
+    // ⚡ Bolt Optimization: Pre-compute Set for tags to allow O(1) lookup in filter loop
+    // instead of using Array.includes() which would cause O(N x M) time complexity
+    _tagsSet: new Set(p.tags || []),
+  }
+})
 
 function motionProps(reduceMotion, inView, delay = 0) {
   if (reduceMotion) return { initial: false, animate: { opacity: 1, y: 0 } }
@@ -69,7 +68,7 @@ function ProjectCard({ item, index, onDetails, featured = false }) {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, margin: '-40px' })
   const reduceMotion = useReducedMotion()
-  const slug = getDeepDiveSlug(item.title)
+  const { caseStudySlug } = item
 
   return (
     <motion.article
@@ -98,6 +97,7 @@ function ProjectCard({ item, index, onDetails, featured = false }) {
         </span>
       </div>
 
+      <ProjectPreview slug={caseStudySlug ?? item.anchor.slice('project-'.length)} />
       <p className="project-card__desc">{item.desc}</p>
       <div className="project-card__metrics">
         <MetricStrip metrics={item.metrics} compact limit={featured ? 3 : 2} />
@@ -109,8 +109,8 @@ function ProjectCard({ item, index, onDetails, featured = false }) {
       </div>
 
       <div className="project-card__actions">
-        {slug ? (
-          <Link to={`/projects/${slug}`} className="btn btn--primary project-card__action" aria-label={`Deep dive into ${item.title}`}>
+        {caseStudySlug ? (
+          <Link to={`/projects/${caseStudySlug}`} className="btn btn--primary project-card__action" aria-label={`Deep dive into ${item.title}`}>
             Deep dive <ArrowRight size={13} aria-hidden="true" />
           </Link>
         ) : item.link ? (
@@ -288,15 +288,17 @@ function ProjectModal({ project, onClose }) {
 }
 
 export default function ProjectsPage() {
-  const { key, hash } = useLocation()
+  const { key, hash, search } = useLocation()
   const target = PROJECTS_WITH_SEARCH.find((project) => hash === `#${project.anchor}`)
 
-  return <ProjectsListing key={key} target={target} />
+  const showAll = new URLSearchParams(search).get('filter') === 'all' || (target && target.badge !== 'Production')
+
+  return <ProjectsListing key={key} initialFilter={showAll ? 'All' : 'Production'} />
 }
 
-function ProjectsListing({ target }) {
+function ProjectsListing({ initialFilter }) {
   const [query, setQuery] = useState('')
-  const [activeFilter, setActiveFilter] = useState(target && target.badge !== 'Production' ? 'All' : 'Production')
+  const [activeFilter, setActiveFilter] = useState(initialFilter)
   const [activeTag, setActiveTag] = useState('All')
   const [selected, setSelected] = useState(null)
   const searchInputRef = useRef(null)
@@ -335,10 +337,10 @@ function ProjectsListing({ target }) {
         <header className="editorial-page-header">
           <p className="editorial-kicker">[ 01 ] · Portfolio</p>
           <h1 className="editorial-page-title">
-            Selected work across <span className="gradient-text">AI systems</span>.
+            Selected <span className="editorial-emphasis">AI projects</span>
           </h1>
           <p className="editorial-page-lede">
-            Production AI systems, selected for signal.
+            Text-to-SQL, retrieval, and agent tools, from prototypes to production.
           </p>
         </header>
 
@@ -362,8 +364,8 @@ function ProjectsListing({ target }) {
           <p className="editorial-kicker">[ 02 ] · Work</p>
           <h2 className="editorial-section-title">Selected systems</h2>
 
-          <div className="editorial-card" style={{ padding: '1rem', marginBottom: '1.5rem' }}>
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="project-filter-panel">
+            <div className="project-search-row">
               <label className="field-search">
                 <Search size={16} color="var(--color-text-muted)" aria-hidden="true" />
                 <span className="sr-only">Search projects</span>
@@ -401,18 +403,16 @@ function ProjectsListing({ target }) {
                   </button>
                 )}
               </label>
-              <span className="editorial-chip" role="status" aria-live="polite" style={{ overflowWrap: 'anywhere' }}>{setDescription}</span>
+              <span className="project-filter-status" role="status" aria-live="polite" style={{ overflowWrap: 'anywhere' }}>{setDescription}</span>
             </div>
 
-            <div style={{ display: 'grid', gap: '0.75rem', marginTop: '1rem' }}>
-              <div role="group" aria-label="Project technology filters" style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                <span className="ledger-subhead" style={{ margin: 0 }}>Tech</span>
-                {['All', ...FEATURED_TAGS].map((tag) => (
-                  <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setActiveTag(tag)} className={activeTag === tag ? 'btn btn--primary btn--chip' : 'btn btn--ghost btn--chip'}>
-                    {tag}
-                  </button>
-                ))}
-              </div>
+            <div className="project-tech-filters" role="group" aria-label="Project technology filters">
+              <span className="ledger-subhead">Tech</span>
+              {['All', ...FEATURED_TAGS].map((tag) => (
+                <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setActiveTag(tag)} className={activeTag === tag ? 'btn btn--primary btn--chip' : 'btn btn--ghost btn--chip'}>
+                  {tag}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -429,9 +429,9 @@ function ProjectsListing({ target }) {
           </div>
 
           {filteredProjects.length === 0 && (
-            <div style={{ padding: '3rem 1rem', textAlign: 'center', color: 'var(--color-text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
-              <p style={{ margin: 0, color: 'var(--color-text)', fontWeight: 'var(--font-weight-semibold)' }}>No projects match</p>
-              <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>Try adjusting your filters or search term.</p>
+            <div className="project-empty">
+              <h3>No projects match</h3>
+              <p>Try adjusting your filters or search term.</p>
               <button
                 type="button"
                 onMouseDown={(event) => event.preventDefault()}
@@ -444,7 +444,6 @@ function ProjectsListing({ target }) {
                   })
                 }}
                 className="btn btn--ghost"
-                style={{ marginTop: '0.5rem', padding: '0.4rem 0.8rem', fontSize: '0.85rem' }}
               >
                 Clear all filters
               </button>

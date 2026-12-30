@@ -104,10 +104,10 @@ export default function SkillsPage() {
         <header className="editorial-page-header">
           <p className="editorial-kicker">[ 01 ] · Tech Stack</p>
           <h1 className="editorial-page-title">
-            Skills for <span className="gradient-text">production LLM</span> systems.
+            Skills and <span className="editorial-emphasis">tools</span>
           </h1>
           <p className="editorial-page-lede">
-            Core tools for backend AI systems.
+            The languages, libraries, and services I use to build backend AI systems.
           </p>
         </header>
 
