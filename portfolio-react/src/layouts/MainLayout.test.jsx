@@ -18,6 +18,7 @@ it.each([
   '/lab',
   '/profiles',
   '/minimal',
+  '/missing-page',
 ])('renders one main landmark with a skip target on %s', async (path) => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('fetch', async () => new Response(null, { status: 404 }))
@@ -33,6 +34,12 @@ it.each([
     await act(async () => root.render(<App />))
 
     expect(host.querySelector('h1')).not.toBeNull()
+    if (path === '/minimal') {
+      expect(host.querySelector('.folio')).toBeNull()
+    } else {
+      expect(host.querySelector('.folio .folio-nav')).not.toBeNull()
+      expect(host.querySelector('.ambient-atmosphere')).toBeNull()
+    }
     const landmarks = host.querySelectorAll('main, [role="main"]')
     expect(landmarks).toHaveLength(1)
 
@@ -46,6 +53,42 @@ it.each([
     host.remove()
     window.history.replaceState(null, '', originalPath)
     MotionGlobalConfig.skipAnimations = skipAnimations
+    vi.unstubAllGlobals()
+  }
+})
+
+it('keeps the current project route and restores focus when switching designs', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+  const originalPath = window.location.href
+  const originalMode = localStorage.getItem('design-mode')
+
+  try {
+    localStorage.setItem('design-mode', 'instrument')
+    window.history.replaceState(null, '', '/projects')
+    await prefetchRoute('/projects')
+    await act(async () => root.render(<App />))
+
+    const menu = host.querySelector('.folio-menu > button')
+    expect(host.querySelector('.folio-nav [aria-current="page"]').textContent).toBe('Projects')
+    await act(async () => menu.click())
+    expect(menu.getAttribute('aria-expanded')).toBe('true')
+    await act(async () => host.querySelector('[aria-label="Switch to classic design"]').click())
+    expect(host.querySelector('.folio-nav')).toBeNull()
+    expect(host.querySelector('.ambient-atmosphere')).not.toBeNull()
+    expect(document.activeElement.matches('.design-mode-toggle')).toBe(true)
+
+    await act(async () => document.activeElement.click())
+    expect(document.activeElement.matches('.folio-menu > button')).toBe(true)
+    expect(window.location.pathname).toBe('/projects')
+    expect(host.querySelector('.folio-nav [aria-current="page"]').textContent).toBe('Projects')
+  } finally {
+    await act(async () => root.unmount())
+    host.remove()
+    window.history.replaceState(null, '', originalPath)
+    if (originalMode === null) localStorage.removeItem('design-mode')
+    else localStorage.setItem('design-mode', originalMode)
     vi.unstubAllGlobals()
   }
 })

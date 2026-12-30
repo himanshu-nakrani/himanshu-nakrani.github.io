@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { navLinks } from '../lib/navLinks'
 
 export default function FolioNav({ isDark, setIsDark, setDesignMode }) {
@@ -30,16 +30,16 @@ export default function FolioNav({ isDark, setIsDark, setDesignMode }) {
 
   return (
     <nav aria-label="Main" className="folio-nav">
-      <Link to="/" className="folio-label" aria-label="System Notes home">
+      <NavLink to="/" end className="folio-label" aria-label="System Notes home">
         <svg width="32" height="26" viewBox="0 0 32 26" aria-hidden="true">
           {[0, 4, 8, 12].map(y => (
             <path key={y} d={`M0 ${y + 13} C14 ${y + 13} 18 ${y + 1} 32 ${y + 1}`} stroke="currentColor" strokeWidth="2" fill="none" />
           ))}
         </svg>
         System Notes
-      </Link>
+      </NavLink>
       <div className="folio-links">
-        {navLinks.slice(0, 4).map(({ label, to }) => <Link key={to} to={to}>{label}</Link>)}
+        {navLinks.slice(0, 4).map(({ label, to }) => <NavLink key={to} to={to}>{label}</NavLink>)}
         <div
           className="folio-menu"
           ref={menu}
@@ -54,8 +54,9 @@ export default function FolioNav({ isDark, setIsDark, setDesignMode }) {
           {open && (
             <div className="folio-options" id="mobile-nav-menu">
               {navLinks.map(({ label, to }, i) => (
-                <Link key={to} to={to} className={i < 4 ? 'mobile' : undefined}>{label}</Link>
+                <NavLink key={to} to={to} className={i < 4 ? 'mobile' : undefined} onClick={closeMenu}>{label}</NavLink>
               ))}
+              <Link to="/#contact" onClick={closeMenu}>Contact</Link>
               <button type="button" onClick={() => {
                 closeMenu()
                 document.dispatchEvent(new Event('open-command-palette'))

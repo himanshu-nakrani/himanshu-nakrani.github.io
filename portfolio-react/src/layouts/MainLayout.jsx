@@ -21,21 +21,22 @@ const CommandPalette = lazy(() => import('../components/CommandPalette'))
 
 export default function MainLayout({ isDark, setIsDark, designMode, setDesignMode }) {
   const location = useLocation()
-  const folio = designMode === 'instrument' && location.pathname === '/'
+  const folio = designMode === 'instrument'
   const Navigation = folio ? FolioNav : Navbar
+  const shellRef = useRef(null)
   const previousDesign = useRef(designMode)
   useLayoutEffect(() => {
     const changed = previousDesign.current !== designMode
     previousDesign.current = designMode
-    if (!changed || location.pathname !== '/') return
+    if (!changed) return
 
     // Changing designs replaces the navigation, including the focused control.
     const selector = folio ? '.folio-menu > button' : '.design-mode-toggle'
-    for (const control of document.querySelectorAll(selector)) {
+    for (const control of shellRef.current.querySelectorAll(selector)) {
       control.focus()
       if (document.activeElement === control) break
     }
-  }, [designMode, folio, location.pathname])
+  }, [designMode, folio])
 
   const [commandPaletteLoaded, setCommandPaletteLoaded] = useState(false)
   const toggleTheme = useCallback(() => setIsDark(!isDark), [isDark, setIsDark])
@@ -62,7 +63,7 @@ export default function MainLayout({ isDark, setIsDark, designMode, setDesignMod
   return (
     <>
       <SkipLink targetId="main-content" />
-      <div className={folio ? 'app-shell folio' : 'app-shell'}>
+      <div ref={shellRef} className={folio ? 'app-shell folio' : 'app-shell'}>
         {!folio && (
           <>
             <AmbientAtmosphere enableAnimation />
@@ -92,7 +93,7 @@ export default function MainLayout({ isDark, setIsDark, designMode, setDesignMod
             </Suspense>
           </main>
 
-          {!folio && <BackToTop />}
+          {(!folio || location.pathname !== '/') && <BackToTop />}
         </div>
       </div>
     </>
