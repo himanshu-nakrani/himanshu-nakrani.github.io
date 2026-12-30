@@ -114,6 +114,11 @@
   background: var(--rule);
 }
 
+@media (max-width: 480px) {
+  .folio .signal-index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .folio .signal-index > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
 .folio .signal-index__card {
   min-height: 7rem;
   border: 0;
