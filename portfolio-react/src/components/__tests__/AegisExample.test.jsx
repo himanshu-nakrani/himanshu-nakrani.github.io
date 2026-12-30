@@ -1,0 +1,41 @@
+// @vitest-environment happy-dom
+
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { expect, it, vi } from 'vitest'
+import AegisExample from '../AegisExample'
+
+it('steps through a clarification and a held refund, resetting selection on example changes', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const host = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(host)
+  try {
+    await act(async () => root.render(<AegisExample />))
+    const output = host.querySelector('[aria-live="polite"]')
+    const click = (selector) => act(() => host.querySelector(selector).click())
+    const selected = () => host.querySelector('[aria-pressed="true"]').textContent
+
+    expect(output.textContent).toContain('meeting')
+    await click('.next')
+    expect(selected()).toBe('Agent')
+    expect(output.textContent).toContain('What time')
+    await click('.next')
+    expect(selected()).toBe('Check')
+    await click('.next')
+    expect(output.textContent).toContain('unchanged')
+    await click('.next')
+    expect(selected()).toBe('Input')
+    expect(output.textContent).toContain('return my order')
+    await click('[role="group"] button:last-child')
+    expect(output.textContent).toContain('held for review')
+    await click('[aria-label="Previous example"]')
+    expect(selected()).toBe('Input')
+    expect(output.textContent).toContain('meeting')
+    await click('[aria-label="Next example"]')
+    expect(output.textContent).toContain('return my order')
+  } finally {
+    act(() => root.unmount())
+    host.remove()
+    vi.unstubAllGlobals()
+  }
+})
