@@ -53,8 +53,20 @@ it('includes the visible work link text in the Home link names', async () => {
     const workLinks = [...container.querySelectorAll('.folio-home a')]
     const visibleText = link => link.textContent.replace('↗', '').trim()
     expect(workLinks.map(visibleText)).toEqual([
-      'Résumé', 'Email', 'View Aegis on GitHub', 'All projects', 'Research',
+      'Résumé', 'Email', 'GitHub', 'LinkedIn', 'View Aegis on GitHub', 'All projects',
+      '01Alpha CopilotText-to-SQL · FastAPI · Azure OpenAI',
+      '02Agent ForgeAI Agents · Google ADK · LangChain',
+      '03Fund Prospectus RAGRAG · OpenAI · pgvector',
+      'Full experience', 'Research index',
+      'FLLM 2025GoT4SQL-DA: A Graph-of-Thoughts Framework for Scalable Text-to-SQL Data Augmentation',
+      'CSCI 2025GRAFT: Graph-of-Thoughts based Reasoning and Augmentation for Finetuning Text-to-SQL',
+      'himanshunakrani0@gmail.com',
     ])
+    expect(workLinks.slice(6, 13).map(link => link.getAttribute('href'))).toEqual([
+      '/projects/alpha-copilot', '/projects/agent-forge', '/projects/fund-prospectus-rag',
+      '/experience', '/research', '/research#paper-1', '/research#paper-2',
+    ])
+    expect(container.querySelector('#home-experience-title + a').closest('section').textContent).toContain('Technocolabs Software Inc.')
 
     const mismatches = workLinks.flatMap(link => {
       const text = visibleText(link)
