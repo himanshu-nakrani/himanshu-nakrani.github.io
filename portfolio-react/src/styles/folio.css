@@ -255,7 +255,7 @@
   }
 }
 
-.folio-links, .folio-nav, .folio-home .selector, .folio-home .cycle {
+.folio-links, .folio-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -439,87 +439,69 @@
 }
 
 .folio-home .example-panel {
-  background: var(--panel);
-  border: 1px solid var(--rule);
-  padding: 0 clamp(.75rem, 2.3vw, 1.75rem) 1rem;
   min-width: 0;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  padding: clamp(.8rem, 2.25vw, 1.8rem);
 
-  & .next { gap: 10px; color: var(--paper); background: var(--amber); padding-inline: .85rem; font-weight: 600; }
-  & .next:hover { color: var(--paper); }
+  & .next { justify-content: flex-start; color: var(--amber); font-weight: 600; }
 }
 
-.folio-home .selector {
-  gap: 0 .5rem;
-  padding-block: .75rem;
-  border-bottom: 1px solid var(--rule);
+.folio-home .example-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 .75rem;
 
-  & button { font-size: 21px; line-height: 1; }
-  & button:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); text-decoration: none; }
+  & h3 { color: var(--soft); font-size: .875rem; font-weight: 400; }
 }
 
-.folio-home .example-heading strong {
-  display: block;
-  font: 400 clamp(1.55rem, 3vw, 2.25rem)/1.05 var(--font-display);
-}
+.folio-home .example-scenarios {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
 
-.folio-home .cycle { gap: 4px; font: 13px monospace; color: var(--amber); white-space: nowrap; }
-.folio-home .cycle button { color: var(--ink); }
+  & button { font-size: .875rem; }
+  & [aria-pressed="true"] { font-weight: 700; text-decoration: underline; text-underline-offset: .35em; }
+}
 
 .folio-home .pathway {
-  position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  background: radial-gradient(var(--dots) .75px, transparent 1px) center / 15px 15px;
-  margin-block: .65rem;
-
-  & .routes {
-    height: 80px;
-    width: 100%;
-    position: absolute;
-    top: 26px;
-    pointer-events: none;
-  }
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--rule);
+  margin-top: .5rem;
 
   & button {
-    flex-direction: column;
-    padding: 12px 0;
-    z-index: 1;
-    font-size: 14px;
+    position: relative;
+    justify-content: flex-start;
+    padding: .55rem clamp(.1rem, 1vw, .75rem);
+    min-width: 0;
+    font-size: .875rem;
   }
-
-  & .step-number { color: var(--soft); font: 11px/1 var(--font-mono); }
-  & .step-icon {
-    display: grid;
-    place-items: center;
-    background: var(--panel);
-    border: 1px solid var(--soft);
-    width: 52px;
-    height: 52px;
-    border-radius: 50%;
-  }
-
-  & [aria-pressed="true"] { color: var(--amber); font-weight: 600; }
-  & [aria-pressed="true"] .step-number { color: var(--amber); }
-  & [aria-pressed="true"] .step-icon {
-    background: var(--amber);
-    color: var(--paper);
-    border-color: var(--amber);
-    outline: 1px solid var(--amber);
-    outline-offset: 4px;
-  }
+  & button + button { border-inline-start: 1px solid var(--rule); }
+  & .step-number { color: var(--soft); font: .72rem/1 var(--font-mono); }
+  & [aria-pressed="true"] { font-weight: 700; box-shadow: inset 0 -2px var(--amber); }
 }
 
 .folio-home .example-panel .output {
-  border-top: 1px solid var(--rule);
   display: grid;
-  gap: .8rem;
+  align-content: center;
+  gap: .9rem;
+  min-height: 12rem;
   padding-block: 1rem;
-  min-height: 7.25rem;
 
-  & p { margin-top: .25rem; text-wrap: pretty; }
+  & p { margin-top: .35rem; text-wrap: pretty; }
+  & .example-field { color: var(--soft); font-size: .875rem; }
+  & .example-quote { font: 400 clamp(1.8rem, 3.3vw, 3rem)/1.04 var(--font-display); max-width: 25ch; }
   & .example-draft { border-inline-start: 1px solid var(--rule); padding-inline-start: .8rem; color: var(--soft); }
-  & .example-decision { display: block; margin-top: .25rem; }
-  & .folio-label { letter-spacing: .05em; }
+  & .example-decision { display: block; margin-top: .35rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folio-home a .home-arrow, .folio-home button.next span { transition: transform 160ms ease-out; }
+  .folio-home a:is(:hover, :focus-visible) .home-arrow { transform: translate(2px, -2px); }
+  .folio-home button.next:is(:hover, :focus-visible) span { transform: translateX(3px); }
 }
 
 @media (max-width: 720px) {
@@ -540,14 +522,9 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .folio-home .home-background { row-gap: 2rem; }
-  .folio-home .cycle { gap: 0; }
-  .folio-home .pathway button { font-size: 13px; }
-  .folio-home .pathway .step-icon { width: 42px; height: 42px; }
-  .folio-home .pathway .routes { top: 21px; }
-}
-
-@media (max-width: 340px) {
-  .folio-home .pathway button { font-size: 12px; }
-  .folio-home .example-panel { padding-inline: 7px; }
-  .folio-home .cycle { font-size: 11px; }
+  .folio-home .pathway button {
+    justify-content: center;
+    gap: .3rem;
+    font-size: .8rem;
+  }
 }

@@ -13,7 +13,7 @@ it('steps through a clarification and a held refund, resetting selection on exam
     await act(async () => root.render(<AegisExample />))
     const output = host.querySelector('[aria-live="polite"]')
     const click = (selector) => act(() => host.querySelector(selector).click())
-    const selected = () => host.querySelector('[aria-pressed="true"]').lastChild.textContent
+    const selected = () => host.querySelector('.pathway [aria-pressed="true"]').lastChild.textContent
 
     expect(output.textContent).toContain('meeting')
     await click('.next')
@@ -28,14 +28,16 @@ it('steps through a clarification and a held refund, resetting selection on exam
     await click('.next')
     expect(selected()).toBe('Input')
     expect(output.textContent).toContain('return my order')
-    await click('[role="group"] button:last-child')
+    await click('.pathway button:last-child')
     expect(output.textContent).toContain('held for review')
     expect(output.textContent).toContain('Hold · Send for review')
     expect(output.textContent).toContain('you’ll receive a full refund')
-    await click('[aria-label="Previous example"]')
+    expect(host.querySelector('.example-scenarios [aria-pressed="true"]').textContent).toBe('Refund request')
+    await click('.example-scenarios button:first-child')
     expect(selected()).toBe('Input')
     expect(output.textContent).toContain('meeting')
-    await click('[aria-label="Next example"]')
+    await click('.example-scenarios button:last-child')
+    expect(selected()).toBe('Input')
     expect(output.textContent).toContain('return my order')
   } finally {
     act(() => root.unmount())
