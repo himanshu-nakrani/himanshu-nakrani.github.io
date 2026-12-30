@@ -169,10 +169,10 @@ export default function ExperiencePage() {
         <header className="editorial-page-header">
           <p className="editorial-kicker">[ 01 ] · Experience</p>
           <h1 className="editorial-page-title">
-            Career timeline built around <span className="gradient-text">production AI</span>.
+            Experience in <span className="gradient-text">AI engineering</span>
           </h1>
           <p className="editorial-page-lede">
-            Emerging lead at State Street, building LLM backends, RAG, and Text-to-SQL for financial workflows.
+            Building LLM backends, retrieval pipelines, and Text-to-SQL tools for financial workflows at State Street.
           </p>
         </header>
 

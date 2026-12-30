@@ -337,10 +337,10 @@ function ProjectsListing({ initialFilter }) {
         <header className="editorial-page-header">
           <p className="editorial-kicker">[ 01 ] · Portfolio</p>
           <h1 className="editorial-page-title">
-            Selected work across <span className="gradient-text">AI systems</span>.
+            Selected <span className="gradient-text">AI projects</span>
           </h1>
           <p className="editorial-page-lede">
-            Production AI systems, selected for signal.
+            Text-to-SQL, retrieval, and agent tools, from prototypes to production.
           </p>
         </header>
 

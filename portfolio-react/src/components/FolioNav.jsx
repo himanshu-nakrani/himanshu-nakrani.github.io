@@ -29,7 +29,7 @@ export default function FolioNav({ isDark, setIsDark, setDesignMode }) {
   }, [open])
 
   return (
-    <nav aria-label="Main" className="folio-nav">
+    <nav aria-label="Main navigation" className="folio-nav">
       <NavLink to="/" end className="folio-label" aria-label="System Notes home">
         <svg width="32" height="26" viewBox="0 0 32 26" aria-hidden="true">
           {[0, 4, 8, 12].map(y => (

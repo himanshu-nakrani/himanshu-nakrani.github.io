@@ -22,6 +22,7 @@
   --color-accent-fg: var(--paper);
   --color-accent-soft: color-mix(in srgb, var(--amber) 10%, transparent);
   --ghost-hover-bg: var(--color-accent-soft);
+  --ghost-border: var(--rule);
   --glass-bg: var(--panel);
   --glass-border: var(--rule);
   --gradient-hairline: var(--rule);
@@ -102,6 +103,72 @@
   border: 1px solid var(--rule);
 }
 
+.folio :is(.btn, .editorial-chip, .tag-pill) {
+  border-radius: 0;
+}
+
+.folio .signal-index {
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 1px;
+  padding: 1px;
+  background: var(--rule);
+}
+
+.folio .signal-index__card {
+  min-height: 7rem;
+  border: 0;
+  background: var(--panel);
+  text-align: start;
+}
+
+.folio .signal-index__card:is(:hover, :focus-visible, [aria-pressed="true"], [aria-selected="true"]) {
+  transform: none;
+  background: var(--color-surface-raised);
+  box-shadow: inset 0 2px var(--amber);
+}
+
+.folio .signal-index > .signal-index__card::after { content: none; }
+
+.folio .signal-index__value {
+  font-weight: 400;
+  color: var(--amber);
+}
+
+:root[data-design="instrument"] .folio :is(
+  .editorial-card, .glass-card, .record-card, .project-card, .project-modal,
+  .xp-dossier, .xp-earlier-card, .profile-ledger-row, .profile-link-panel, .kaggle-work-card
+) {
+  border-radius: 0;
+  background: var(--panel);
+  box-shadow: none;
+}
+
+.folio :is(.project-card--featured, .xp-dossier, .profile-ledger-row.profile-ledger-row--featured, .lab-module-panel)::before {
+  content: none;
+}
+
+.folio .section-hairline:nth-of-type(even) { background-image: none; }
+.folio :is(.xp-track li.is-current span, .trace-stage.is-active) { animation: none; }
+.folio :is(.xp-dossier h2, .xp-earlier-card h2, .ledger-headline-link) { font-weight: 400; }
+
+:root[data-design="instrument"] .folio :is(.field-search, .project-card__icon, .project-card__availability) {
+  border-radius: 0;
+}
+
+.folio .project-modal__backdrop {
+  background: rgb(0 0 0 / 72%);
+  backdrop-filter: none;
+}
+
+:root[data-design="instrument"] .folio .project-modal__topbar { background: var(--panel); }
+
+.folio .article-hero {
+  border-block: 1px solid var(--rule);
+  padding-block: clamp(1rem, 2.5vw, 2rem);
+}
+
+.folio :is(.article-hero, .pddp-brief-grid) { overflow-wrap: anywhere; }
+
 .folio-nav, .folio-home {
   width: min(100%, 1600px);
   margin: auto;
@@ -151,6 +218,8 @@
 
 .folio-links { gap: min(2.6vw, 42px); }
 .folio-nav {
+  position: relative;
+  z-index: 3;
   padding-block: 10px;
 
   & .folio-links a { font-size: 14px; }
