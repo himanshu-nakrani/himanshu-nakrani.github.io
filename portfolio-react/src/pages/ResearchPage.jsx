@@ -88,7 +88,7 @@ export default function ResearchPage() {
         <header className="editorial-page-header">
           <p className="editorial-kicker">[ 01 ] · Research</p>
           <h1 className="editorial-page-title">
-            Research on <span className="gradient-text">structured reasoning</span>
+            Research on <span className="editorial-emphasis">structured reasoning</span>
           </h1>
           <p className="editorial-page-lede">
             Papers and experiments on Text-to-SQL, reasoning, and model training.

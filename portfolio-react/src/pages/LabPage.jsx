@@ -91,7 +91,7 @@ function LabContent({ hash, requestedModule, restoringScroll }) {
       <header className="editorial-page-header">
         <p className="editorial-kicker">[ 01 ] · Lab</p>
         <h1 className="editorial-page-title">
-          <span className="gradient-text">AI systems</span> demo lab
+          <span className="editorial-emphasis">AI systems</span> demo lab
         </h1>
         <p className="editorial-page-lede">
           Walk through how the systems retrieve information, run workflows, and train models.

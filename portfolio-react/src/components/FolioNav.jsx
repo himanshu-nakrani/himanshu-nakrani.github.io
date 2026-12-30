@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { navLinks } from '../lib/navLinks'
 
-export default function FolioNav({ isDark, setIsDark, setDesignMode }) {
+export default function FolioNav({ isDark, setIsDark }) {
   const [open, setOpen] = useState(false)
   const menu = useRef(null)
   const trigger = useRef(null)
 
   function closeMenu() {
     setOpen(false)
-    trigger.current.focus()
+    trigger.current.focus({ preventScroll: true })
   }
 
   useEffect(() => {
@@ -62,7 +62,6 @@ export default function FolioNav({ isDark, setIsDark, setDesignMode }) {
                 document.dispatchEvent(new Event('open-command-palette'))
               }}>Search</button>
               <button type="button" onClick={() => setIsDark(!isDark)}>{isDark ? 'Light' : 'Dark'} theme</button>
-              <button type="button" aria-label="Switch to classic design" onClick={() => setDesignMode('classic')}>Classic design</button>
             </div>
           )}
         </div>

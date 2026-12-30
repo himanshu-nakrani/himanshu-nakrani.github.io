@@ -1,69 +1,30 @@
-/* ============================================
-   DESIGN TOKENS — "Warm Editorial"
-   ============================================
-   Cream/off-white foundation with terracotta accent.
-   Inspired by JustHireMe — clean, editorial, minimal.
-   
-   4-color system: bg, surface, text, accent
-   Category colors only for data viz / tags.
-*/
-
 :root {
-  /* ========================================
-     SURFACES — warm cream/ivory, JustHireMe-inspired
-     ======================================== */
-
-  --color-bg:               #f5f0e8;   /* warm cream, JustHireMe background */
-  --color-surface:          #ffffff;   /* pure white cards */
-  --color-surface-raised:   #ede8df;   /* warm sand elevated */
-  --color-surface-elev:     #e4ddd2;   /* deeper warm sand */
-
-  /* ========================================
-     BORDERS — warm brown-tinted hairlines
-     ======================================== */
-
-  --color-border:           rgba(100, 80, 50, 0.13);   /* warm brown-tinted */
-  --color-border-strong:    rgba(100, 80, 50, 0.25);   /* hover / active */
-  --color-border-solid:     #d4ccbf;                   /* opaque warm beige */
-
-  /* ========================================
-     TEXT — very dark warm brown (high contrast)
-     ======================================== */
-
-  --color-text:             #1c1917;   /* stone-900, near-black warm */
-  --color-text-muted:       #44403c;   /* stone-700, readable mid */
-  --color-text-subtle:      #78716c;   /* stone-500, understated */
-
-  /* ========================================
-     ACCENT — terracotta/burnt orange (JustHireMe)
-     ======================================== */
-
-  --color-accent:           #c2622a;   /* terracotta, main accent */
-  --color-accent-strong:    #a85220;   /* darker for hover */
-  --color-accent-soft:      rgba(194, 98, 42, 0.10);
-  --color-accent-fg:        #ffffff;   /* white on terracotta */
-  --color-accent-secondary: #7c3aed;   /* violet, expressive pairing */
-
-  /* Expressive gradients — terracotta → violet duotone */
-  --gradient-text: linear-gradient(100deg, var(--color-accent) 10%, var(--color-accent-secondary) 90%);
-  --gradient-wash:
-    radial-gradient(50% 60% at 18% 20%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 70%),
-    radial-gradient(45% 55% at 82% 65%, color-mix(in srgb, var(--color-accent-secondary) 7%, transparent), transparent 70%);
-  --gradient-hairline: linear-gradient(90deg,
-    transparent,
-    color-mix(in srgb, var(--color-accent) 45%, transparent) 30%,
-    color-mix(in srgb, var(--color-accent-secondary) 35%, transparent) 70%,
-    transparent);
+  --color-bg: #f7f1e5;
+  --color-surface: #fffbf4;
+  --color-surface-raised: color-mix(in srgb, var(--color-text) 8%, var(--color-surface));
+  --color-surface-elev: var(--color-surface-raised);
+  --color-text: #1b1c1e;
+  --color-text-muted: #514c45;
+  --color-text-subtle: var(--color-text-muted);
+  --color-border: #b2a998;
+  --color-border-solid: var(--color-border);
+  --color-border-strong: var(--color-border);
+  --color-accent: #954500;
+  --color-accent-strong: #954500;
+  --color-accent-secondary: var(--color-accent);
+  --color-accent-fg: var(--color-bg);
+  --color-accent-soft: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  --gradient-hairline: var(--color-border);
 
   /* ========================================
      STATUS — warm-harmonious, semantic
      ======================================== */
 
-  --color-success:          #16a34a;   /* green-600 */
-  --color-warning:          #c2622a;   /* terracotta (accent) */
-  --color-danger:           #dc2626;   /* red-600 */
-  --color-info:             #2563eb;   /* blue-600 */
-  --color-live:             #16a34a;   /* green for live status */
+  --color-success:          #346443;
+  --color-warning:          #954500;
+  --color-danger:           #9b302a;
+  --color-info:             #2f6073;
+  --color-live:             #346443;
 
   /* ========================================
      CATEGORY COLORS (data viz only)
@@ -81,9 +42,9 @@
      Using existing font vars but remapped for editorial feel
      ======================================== */
 
-  --font-display: 'Space Grotesk', 'Inter', -apple-system, system-ui, sans-serif;
-  --font-body:    'Inter', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif;
-  --font-mono:    'JetBrains Mono', 'SF Mono', 'Fira Code', 'Fira Mono', monospace;
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-body: Arial, sans-serif;
+  --font-mono: monospace;
 
   --font-weight-regular:  400;
   --font-weight-medium:   500;
@@ -163,11 +124,11 @@
      SHADOWS — subtle, obsidian-tinted
      ======================================== */
 
-  --shadow-xs: 0 1px 2px rgba(28, 25, 23, 0.06);
-  --shadow-sm: 0 1px 3px rgba(28, 25, 23, 0.08), 0 1px 2px rgba(28, 25, 23, 0.05);
-  --shadow-md: 0 4px 12px rgba(28, 25, 23, 0.10);
-  --shadow-lg: 0 8px 24px rgba(28, 25, 23, 0.12);
-  --shadow-xl: 0 12px 36px rgba(28, 25, 23, 0.15);
+  --shadow-xs: none;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-lg: none;
+  --shadow-xl: none;
 
   /* ========================================
      MOTION — deliberate, smooth
@@ -188,10 +149,10 @@
      GLASS — refined blur, amber-tinted
      ======================================== */
 
-  --glass-bg:         rgba(245, 240, 232, 0.90);
-  --glass-border:     rgba(100, 80, 50, 0.12);
-  --glass-blur:       10px;
-  --glass-saturation: 1.2;
+  --glass-bg: var(--color-surface);
+  --glass-border: var(--color-border);
+  --glass-blur: 0px;
+  --glass-saturation: 1;
 
   /* ========================================
      LEGACY ALIASES (backwards compat)
@@ -212,9 +173,8 @@
   --ghost-border:       var(--color-border-strong);
   --ghost-bg:           transparent;
   --ghost-hover-border: var(--color-accent);
-  --ghost-hover-bg:     rgba(194, 98, 42, 0.08);
+  --ghost-hover-bg: var(--color-accent-soft);
 
-  --pill-contact-mobile-bg: rgba(245, 240, 232, 0.95);
   --nav-dot: var(--color-accent);
   --page-max: var(--container);
 
@@ -222,23 +182,6 @@
   --display-tracking:       var(--letter-spacing-tight);
   --section-title-weight:   var(--font-weight-semibold);
   --section-title-tracking: var(--letter-spacing-tight);
-
-  /* ========================================
-     AMBIENT ATMOSPHERE — amber glow
-     ======================================== */
-
-  --ambient-grain-opacity: 0.035;
-  --backdrop-gradient:
-    radial-gradient(
-      ellipse 80% 50% at 10% 0%,
-      rgba(194, 98, 42, 0.06),
-      transparent 50%
-    ),
-    radial-gradient(
-      ellipse 70% 45% at 90% 100%,
-      rgba(124, 58, 237, 0.04),
-      transparent 55%
-    );
 
   /* ========================================
      INTERACTIVE STATES
@@ -258,204 +201,19 @@
   --section-number-size:  var(--text-sm);
 }
 
-/* ========================================
-   DARK THEME — obsidian with terracotta accent
-   ======================================== */
-
 :root[data-theme="dark"] {
-  --color-bg:               #0d0d0f;
-  --color-surface:          #18181b;
-  --color-surface-raised:   #27272a;
-  --color-surface-elev:     #3f3f46;
-
-  --color-border:           rgba(194, 98, 42, 0.14);
-  --color-border-strong:    rgba(194, 98, 42, 0.28);
-  --color-border-solid:     #3f3f46;
-
-  --color-text:             #fafaf9;
-  --color-text-muted:       #d4cfc8;
-  --color-text-subtle:      #a39d95;
-
-  --color-accent:           #e8753a;   /* lighter terracotta on dark bg */
-  --color-accent-strong:    #f0855a;
-  --color-accent-soft:      rgba(232, 117, 58, 0.14);
-  --color-accent-fg:        #0d0d0f;
-  --color-accent-secondary: #a78bfa;   /* lighter violet on dark bg */
-
-  /* Dark needs more chroma to read — bump mix percentages ~1.4x */
-  --gradient-wash:
-    radial-gradient(50% 60% at 18% 20%, color-mix(in srgb, var(--color-accent) 14%, transparent), transparent 70%),
-    radial-gradient(45% 55% at 82% 65%, color-mix(in srgb, var(--color-accent-secondary) 10%, transparent), transparent 70%);
-  --gradient-hairline: linear-gradient(90deg,
-    transparent,
-    color-mix(in srgb, var(--color-accent) 60%, transparent) 30%,
-    color-mix(in srgb, var(--color-accent-secondary) 50%, transparent) 70%,
-    transparent);
-
-  --ambient-grain-opacity: 0.04;
-
-  --shadow-xs: 0 1px 2px rgba(13, 13, 15, 0.4);
-  --shadow-sm: 0 2px 4px rgba(13, 13, 15, 0.3), 0 1px 2px rgba(13, 13, 15, 0.2);
-  --shadow-md: 0 10px 30px -15px rgba(13, 13, 15, 0.7);
-  --shadow-lg: 0 20px 40px -15px rgba(13, 13, 15, 0.8);
-  --shadow-xl: 0 30px 60px -20px rgba(13, 13, 15, 0.9);
-
-  --backdrop-gradient:
-    radial-gradient(
-      ellipse 80% 50% at 10% 0%,
-      rgba(232, 117, 58, 0.09),
-      transparent 50%
-    ),
-    radial-gradient(
-      ellipse 70% 45% at 90% 100%,
-      rgba(167, 139, 250, 0.06),
-      transparent 55%
-    );
-
-  --glass-bg:     rgba(24, 24, 27, 0.88);
-  --glass-border: rgba(194, 98, 42, 0.14);
-
-  --ghost-hover-bg: rgba(232, 117, 58, 0.10);
-  --pill-contact-mobile-bg: rgba(24, 24, 27, 0.92);
-}
-
-/* ========================================
-   DESIGN V2 — Living Research Instrument
-   Opt-in layer via data-design="instrument".
-   Keeps the current application intact while changing its visual language.
-   ======================================== */
-
-:root[data-design="instrument"] {
-  --color-bg:               #eee8dc;   /* field-note paper */
-  --color-surface:          #fbf7ed;   /* clean paper panel */
-  --color-surface-raised:   #e4dccb;   /* folded map backing */
-  --color-surface-elev:     #d6cdbb;
-
-  --color-border:           rgba(24, 23, 19, 0.13);
-  --color-border-strong:    rgba(24, 23, 19, 0.28);
-  --color-border-solid:     #cfc4b1;
-
-  --color-text:             #181713;   /* graphite ink */
-  --color-text-muted:       #625b50;
-  --color-text-subtle:      #948a7b;
-
-  --color-accent:           #2f6073;   /* blueprint steel */
-  --color-accent-strong:    #214756;
-  --color-accent-soft:      rgba(47, 96, 115, 0.10);
-  --color-accent-fg:        #fbf7ed;
-  --color-accent-secondary: #a55334;   /* clay annotation marker */
-
-  --color-success:          #566f4d;
-  --color-warning:          #a55334;
-  --color-danger:           #a04a42;
-  --color-info:             #2f6073;
-  --color-live:             #566f4d;
-
-  --color-cat-1:            #2f6073;
-  --color-cat-2:            #a55334;
-  --color-cat-3:            #566f4d;
-  --color-cat-4:            #6f6252;
-  --color-cat-5:            #3f6f73;
-  --color-cat-6:            #8b6f3f;
-
-  --gradient-text: linear-gradient(90deg, var(--color-accent), var(--color-accent));
-  --gradient-wash:
-    repeating-linear-gradient(
-      0deg,
-      rgba(24, 23, 19, 0.030) 0,
-      rgba(24, 23, 19, 0.030) 1px,
-      transparent 1px,
-      transparent 28px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      rgba(24, 23, 19, 0.018) 0,
-      rgba(24, 23, 19, 0.018) 1px,
-      transparent 1px,
-      transparent 44px
-    );
-  --gradient-hairline: linear-gradient(
-    90deg,
-    transparent,
-    rgba(24, 23, 19, 0.22) 18%,
-    rgba(47, 96, 115, 0.42) 50%,
-    rgba(24, 23, 19, 0.22) 82%,
-    transparent
-  );
-
-  --backdrop-gradient:
-    radial-gradient(ellipse 80% 40% at 8% 0%, rgba(47, 96, 115, 0.045), transparent 58%),
-    radial-gradient(ellipse 60% 36% at 92% 18%, rgba(165, 83, 52, 0.038), transparent 60%);
-
-  --text-display:   clamp(3.25rem, 2rem + 4.2vw, 5.8rem);
-  --text-statement: clamp(2rem, 1.2rem + 2.4vw, 3.35rem);
-  --line-height-display: 0.98;
-
-  --glass-bg:         rgba(251, 247, 237, 0.92);
-  --glass-border:     rgba(24, 23, 19, 0.16);
-  --glass-blur:       0px;
-  --glass-saturation: 1;
-
-  --shadow-xs: 0 1px 0 rgba(24, 23, 19, 0.06);
-  --shadow-sm: 0 1px 0 rgba(24, 23, 19, 0.08);
-  --shadow-md: 0 8px 22px rgba(24, 23, 19, 0.08);
-  --shadow-lg: 0 14px 34px rgba(24, 23, 19, 0.10);
-  --shadow-xl: 0 20px 48px rgba(24, 23, 19, 0.12);
-
-  --radius-sm:   2px;
-  --radius-md:   3px;
-  --radius-lg:   4px;
-  --radius-xl:   6px;
-  --radius-2xl:  8px;
-
-  --ghost-hover-bg: rgba(47, 96, 115, 0.08);
-  --ambient-grain-opacity: 0.055;
-  --section-number-color: var(--color-accent-secondary);
-}
-
-:root[data-design="instrument"][data-theme="dark"] {
-  --color-bg:               #12130f;
-  --color-surface:          #1a1a15;
-  --color-surface-raised:   #242319;
-  --color-surface-elev:     #302e22;
-
-  --color-border:           rgba(232, 224, 207, 0.13);
-  --color-border-strong:    rgba(232, 224, 207, 0.26);
-  --color-border-solid:     #4a4538;
-
-  --color-text:             #f2ecde;
-  --color-text-muted:       #c8beaa;
-  --color-text-subtle:      #928875;
-
-  --color-accent:           #7fb1c2;
-  --color-accent-strong:    #9fc8d5;
-  --color-accent-soft:      rgba(127, 177, 194, 0.13);
-  --color-accent-fg:        #12130f;
-  --color-accent-secondary: #d08a62;
-
-  --gradient-wash:
-    repeating-linear-gradient(
-      0deg,
-      rgba(242, 236, 222, 0.026) 0,
-      rgba(242, 236, 222, 0.026) 1px,
-      transparent 1px,
-      transparent 28px
-    ),
-    repeating-linear-gradient(
-      90deg,
-      rgba(242, 236, 222, 0.016) 0,
-      rgba(242, 236, 222, 0.016) 1px,
-      transparent 1px,
-      transparent 44px
-    );
-  --backdrop-gradient:
-    radial-gradient(ellipse 80% 40% at 8% 0%, rgba(127, 177, 194, 0.06), transparent 58%),
-    radial-gradient(ellipse 60% 36% at 92% 18%, rgba(208, 138, 98, 0.05), transparent 60%);
-
-  --glass-bg:     rgba(26, 26, 21, 0.94);
-  --glass-border: rgba(232, 224, 207, 0.14);
-  --ghost-hover-bg: rgba(127, 177, 194, 0.10);
-  --pill-contact-mobile-bg: rgba(26, 26, 21, 0.94);
+  --color-bg: #1b1c1e;
+  --color-surface: #222326;
+  --color-text: #f7f1e5;
+  --color-text-muted: #c9c6be;
+  --color-border: #555450;
+  --color-accent: #ffbb52;
+  --color-accent-strong: #ffbb52;
+  --color-success: #8fc89e;
+  --color-warning: #ffbb52;
+  --color-danger: #f1948a;
+  --color-info: #8bc3d5;
+  --color-live: #8fc89e;
 }
 
 /* ========================================
@@ -466,7 +224,6 @@
   :root {
     --glass-bg: var(--color-surface);
     --glass-border: var(--color-border-solid);
-    --ambient-grain-opacity: 0;
   }
 }
 

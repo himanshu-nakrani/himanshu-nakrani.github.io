@@ -46,7 +46,7 @@ it.each([
     root.render(
       <MemoryRouter initialEntries={['/research']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <SmoothRoutes>
-          <Route element={<MainLayout isDark designMode="classic" />}>
+          <Route element={<MainLayout isDark />}>
             <Route path="/research" element={<h1>Research</h1>} />
             <Route path="/" element={
               <section id="contact" ref={(node) => {
@@ -60,6 +60,7 @@ it.each([
   })
   scrollTo.mockClear()
 
+  await act(async () => host.querySelector('.folio-menu > button').click())
   await act(async () => host.querySelector('a[href="/#contact"]').click())
   if (!reduced) {
     await act(async () => vi.advanceTimersByTimeAsync(64))

@@ -6,18 +6,6 @@ import usePrefersReducedMotion from '../hooks/usePrefersReducedMotion'
 
 const FADE_MS = 180
 
-const routeMeta = (pathname) => {
-  if (pathname.startsWith('/projects/')) return 'architecture'
-  if (pathname.startsWith('/research/')) return 'telemetry'
-  if (pathname === '/experience') return 'trajectory'
-  if (pathname === '/profiles') return 'signal'
-  if (pathname === '/research') return 'experiment'
-  if (pathname === '/projects') return 'systems'
-  if (pathname === '/skills') return 'stack'
-  if (pathname === '/lab') return 'prototype'
-  return 'signal-field'
-}
-
 export default function ContextualRouteTransition() {
   const live = useLocation()
   const display = useDisplayRoute()
@@ -70,8 +58,7 @@ export default function ContextualRouteTransition() {
   }, [pathname, reduceMotion, view.pathname])
 
   return (
-    <div className={`context-route context-route--${routeMeta(view.pathname)}${shown ? '' : ' is-fading'}`}>
-      <div className="context-route__accent" aria-hidden="true" key={view.pathname} />
+    <div className={`context-route${shown ? '' : ' is-fading'}`}>
       {view.node}
     </div>
   )
