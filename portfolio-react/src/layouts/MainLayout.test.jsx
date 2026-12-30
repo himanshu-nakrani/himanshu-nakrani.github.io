@@ -57,8 +57,9 @@ it.each([
   }
 })
 
-it('keeps the current project route and restores focus when switching designs', async () => {
+it('keeps the current project route and restores focus without scrolling when switching designs', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const focus = vi.spyOn(HTMLButtonElement.prototype, 'focus')
   const host = document.body.appendChild(document.createElement('div'))
   const root = createRoot(host)
   const originalPath = window.location.href
@@ -78,9 +79,11 @@ it('keeps the current project route and restores focus when switching designs', 
     expect(host.querySelector('.folio-nav')).toBeNull()
     expect(host.querySelector('.ambient-atmosphere')).not.toBeNull()
     expect(document.activeElement.matches('.design-mode-toggle')).toBe(true)
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true })
 
     await act(async () => document.activeElement.click())
     expect(document.activeElement.matches('.folio-menu > button')).toBe(true)
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true })
     expect(window.location.pathname).toBe('/projects')
     expect(host.querySelector('.folio-nav [aria-current="page"]').textContent).toBe('Projects')
   } finally {
@@ -89,6 +92,7 @@ it('keeps the current project route and restores focus when switching designs', 
     window.history.replaceState(null, '', originalPath)
     if (originalMode === null) localStorage.removeItem('design-mode')
     else localStorage.setItem('design-mode', originalMode)
+    focus.mockRestore()
     vi.unstubAllGlobals()
   }
 })

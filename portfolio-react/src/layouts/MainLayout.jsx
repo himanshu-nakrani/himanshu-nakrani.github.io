@@ -33,7 +33,7 @@ export default function MainLayout({ isDark, setIsDark, designMode, setDesignMod
     // Changing designs replaces the navigation, including the focused control.
     const selector = folio ? '.folio-menu > button' : '.design-mode-toggle'
     for (const control of shellRef.current.querySelectorAll(selector)) {
-      control.focus()
+      control.focus({ preventScroll: true })
       if (document.activeElement === control) break
     }
   }, [designMode, folio])
