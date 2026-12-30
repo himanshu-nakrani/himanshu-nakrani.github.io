@@ -351,9 +351,9 @@
     letter-spacing: -.04em;
   }
   & .mast-intro {
-    width: min(100%, 30rem);
+    max-width: 30rem;
     margin-top: clamp(1.75rem, 3.5vw, 3.25rem);
-    margin-left: max(0px, calc(34% - 2rem));
+    margin-left: calc((100% + 2 * var(--home-gutter)) / 3);
   }
   & .mast-role { font-weight: 600; }
   & .mast-focus {
@@ -479,9 +479,15 @@
     min-width: 0;
     font-size: .875rem;
   }
-  & button + button { border-inline-start: 1px solid var(--rule); }
   & .step-number { color: var(--soft); font: .72rem/1 var(--font-mono); }
-  & [aria-pressed="true"] { font-weight: 700; box-shadow: inset 0 -2px var(--amber); }
+  & [aria-pressed="true"] { font-weight: 700; }
+  & [aria-pressed="true"]::after {
+    content: '';
+    position: absolute;
+    inset: auto .75rem -1px .75rem;
+    height: 2px;
+    background: var(--amber);
+  }
 }
 
 .folio-home .example-panel .output {
@@ -496,6 +502,14 @@
   & .example-quote { font: 400 clamp(1.8rem, 3.3vw, 3rem)/1.04 var(--font-display); max-width: 25ch; }
   & .example-draft { border-inline-start: 1px solid var(--rule); padding-inline-start: .8rem; color: var(--soft); }
   & .example-decision { display: block; margin-top: .35rem; }
+}
+
+@media (min-width: 1000px) {
+  .folio-home .example-panel .output:has(.example-draft) {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    align-items: start;
+    gap: 1.5rem;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -526,5 +540,13 @@
     justify-content: center;
     gap: .3rem;
     font-size: .8rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .folio-home .mast h1 {
+    font-size: clamp(3.25rem, 18vw, 5.5rem);
+
+    & i { display: block; padding-inline-start: .85em; }
   }
 }
