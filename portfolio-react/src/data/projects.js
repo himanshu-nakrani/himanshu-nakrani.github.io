@@ -346,7 +346,8 @@ export const caseStudies = [
 ]
 const sourceful = projects.find(({ title }) => title === 'Sourceful')
 
-export const sourcefulCaseStudy = {
+const sourcefulCaseStudy = {
+  id: 'sourceful',
   slug: 'sourceful',
   title: sourceful.title,
   type: 'Document Q&A',
@@ -523,4 +524,5 @@ export const technicalCaseStudies = [
     demoModuleId: 'rag-retrieval-inspector',
     links: {},
   },
+  sourcefulCaseStudy,
 ]

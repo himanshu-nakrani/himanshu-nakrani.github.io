@@ -11,7 +11,7 @@ import { aegis, projects, technicalCaseStudies } from '../data/projects'
 import { getProjectAnchor } from '../lib/projectLinks'
 
 const FEATURED_TAGS = ['Text-to-SQL', 'RAG', 'LLM', 'FastAPI', 'AI Agents']
-const deepDiveSlugs = new Set(technicalCaseStudies.map((study) => study.slug))
+const caseStudySlugsByTitle = new Map(technicalCaseStudies.map(({ title, slug }) => [title, slug]))
 
 const statusIndex = [
   { id: 'All', name: 'All work', value: String(projects.length), meta: 'In the index' },
@@ -26,18 +26,12 @@ const statusIndex = [
 const PROJECTS_WITH_SEARCH = projects.map(p => ({
   ...p,
   anchor: getProjectAnchor(p.title),
+  caseStudySlug: caseStudySlugsByTitle.get(p.title),
   _searchKey: `${p.title} ${p.desc}`.toLowerCase(),
   // ⚡ Bolt Optimization: Pre-compute Set for tags to allow O(1) lookup in filter loop
   // instead of using Array.includes() which would cause O(N x M) time complexity
   _tagsSet: new Set(p.tags || []),
 }))
-
-function getDeepDiveSlug(title) {
-  const slug = title.toLowerCase().replace(/\s+/g, '-')
-  if (deepDiveSlugs.has(slug)) return slug
-  const match = technicalCaseStudies.find((study) => study.title === title)
-  return match ? match.slug : null
-}
 
 function motionProps(reduceMotion, inView, delay = 0) {
   if (reduceMotion) return { initial: false, animate: { opacity: 1, y: 0 } }
@@ -70,7 +64,7 @@ function ProjectCard({ item, index, onDetails, featured = false }) {
   const ref = useRef(null)
   const inView = useInView(ref, { once: true, margin: '-40px' })
   const reduceMotion = useReducedMotion()
-  const slug = getDeepDiveSlug(item.title)
+  const { caseStudySlug } = item
 
   return (
     <motion.article
@@ -99,7 +93,7 @@ function ProjectCard({ item, index, onDetails, featured = false }) {
         </span>
       </div>
 
-      <ProjectPreview slug={item.title === aegis.title ? 'aegis' : slug} />
+      <ProjectPreview slug={caseStudySlug ?? (item.title === aegis.title ? 'aegis' : undefined)} />
       <p className="project-card__desc">{item.desc}</p>
       <div className="project-card__metrics">
         <MetricStrip metrics={item.metrics} compact limit={featured ? 3 : 2} />
@@ -111,8 +105,8 @@ function ProjectCard({ item, index, onDetails, featured = false }) {
       </div>
 
       <div className="project-card__actions">
-        {slug ? (
-          <Link to={`/projects/${slug}`} className="btn btn--primary project-card__action" aria-label={`Deep dive into ${item.title}`}>
+        {caseStudySlug ? (
+          <Link to={`/projects/${caseStudySlug}`} className="btn btn--primary project-card__action" aria-label={`Deep dive into ${item.title}`}>
             Deep dive <ArrowRight size={13} aria-hidden="true" />
           </Link>
         ) : item.link ? (

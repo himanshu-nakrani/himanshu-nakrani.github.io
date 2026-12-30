@@ -34,6 +34,22 @@ describe('project navigation', () => {
     expect(projects).toContain('>Sourceful</h2>')
   })
 
+  it.each([
+    ['Agent Forge', 'agent-forge', 'Builder'],
+    ['Alpha Copilot', 'alpha-copilot', 'Query'],
+    ['Fund Prospectus RAG', 'fund-prospectus-rag', 'Documents'],
+    ['Sourceful', 'sourceful', 'Ingest'],
+  ])('shows the case-study link and diagram on the %s card', (title, slug, legend) => {
+    const host = document.createElement('div')
+    host.innerHTML = render(<ProjectsPage />, '/projects?filter=all')
+
+    const card = host.querySelector(`#project-${slug}`)
+    expect(card).not.toBeNull()
+    expect(card.querySelector(`a[aria-label="Deep dive into ${title}"]`)?.getAttribute('href')).toBe(`/projects/${slug}`)
+    expect(card.querySelector('.project-preview svg')).not.toBeNull()
+    expect(card.querySelector('.project-preview__legend')?.textContent).toContain(legend)
+  })
+
   it.each(['/projects', '/projects#project-unknown'])('defaults to Production for %s', (path) => {
     const projects = render(<ProjectsPage />, path)
 

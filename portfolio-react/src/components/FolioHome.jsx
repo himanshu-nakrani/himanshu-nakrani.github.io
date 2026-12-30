@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { experience } from '../data/experience'
-import { aegis, projects, sourcefulCaseStudy, technicalCaseStudies } from '../data/projects'
+import { aegis, projects, technicalCaseStudies } from '../data/projects'
 import { publications } from '../data/research'
 import { ALPHA_COPILOT } from '../data/stats'
 import { RESUME_URL } from '../lib/site'
@@ -12,6 +12,8 @@ import ProjectPreview from './ProjectPreview'
 const email = `mailto:${identity.email}`
 const profileLinks = socials.filter(({ label }) => label === 'GitHub' || label === 'LinkedIn')
 const agentForge = technicalCaseStudies.find(({ slug }) => slug === 'agent-forge')
+const alphaCopilotStudy = technicalCaseStudies.find(({ slug }) => slug === 'alpha-copilot')
+const sourcefulStudy = technicalCaseStudies.find(({ slug }) => slug === 'sourceful')
 const alphaCopilot = projects.find(({ title }) => title === 'Alpha Copilot')
 const homeMetrics = [
   { value: '3+', label: 'Years of experience', note: 'Intern to Emerging Lead' },
@@ -20,9 +22,9 @@ const homeMetrics = [
   { value: publications.length, label: 'Publications', note: 'Text-to-SQL research' },
 ]
 const selectedWork = [
-  { title: 'Agent Forge', slug: 'agent-forge', type: 'Flagship · Production', summary: agentForge.summary, metrics: agentForge.metrics.slice(1), to: '/projects/agent-forge' },
-  { title: 'Alpha Copilot', slug: 'alpha-copilot', type: 'Text-to-SQL · Production', summary: 'Natural-language queries over structured financial data, with SQL validation and automatic charts.', to: '/projects/alpha-copilot' },
-  { title: 'Sourceful', slug: 'sourceful', type: 'Document Q&A · Open source', summary: 'A self-hostable notebook for asking questions across PDFs and DOCX files and opening cited passages.', metrics: sourcefulCaseStudy.metrics, to: '/projects/sourceful' },
+  { title: agentForge.title, slug: agentForge.slug, type: 'Flagship · Production', summary: agentForge.summary, metrics: agentForge.metrics.slice(1) },
+  { title: alphaCopilotStudy.title, slug: alphaCopilotStudy.slug, type: 'Text-to-SQL · Production', summary: 'Natural-language queries over structured financial data, with SQL validation and automatic charts.' },
+  { title: sourcefulStudy.title, slug: sourcefulStudy.slug, type: 'Document Q&A · Open source', summary: 'A self-hostable notebook for asking questions across PDFs and DOCX files and opening cited passages.', metrics: sourcefulStudy.metrics },
   { title: 'TinyMathReason-1B', slug: 'tinymathreason-1b', type: 'Model research', summary: 'A compact math reasoning model trained from scratch on TPU v4-64 with curated web, code, and math data.', to: '/research/tinymathreason-1b' },
 ]
 const forgeSteps = [
@@ -101,7 +103,7 @@ function ForgeStepper() {
 }
 
 function HomeProject({ item }) {
-  const { title, type, summary, slug, to } = item
+  const { title, type, summary, slug, to = `/projects/${slug}` } = item
   const project = projects.find(project => project.title === title)
   const featured = slug === agentForge.slug
 
