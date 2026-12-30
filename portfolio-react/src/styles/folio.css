@@ -311,6 +311,7 @@
   margin-inline: auto;
   border-top: 1px solid var(--rule);
   padding-block: .75rem;
+  padding-inline-end: calc(max(1.5rem, env(safe-area-inset-right, 0px)) + 48px);
   display: flex;
   justify-content: space-between;
   align-items: center;
