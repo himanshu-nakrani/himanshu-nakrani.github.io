@@ -23,7 +23,7 @@ it('renders the Aegis feature and contact links on Home', async () => {
       )
     })
 
-    expect(container.querySelector('h1').textContent).toBe('Himanshu Nakrani.')
+    expect(container.querySelector('h1').textContent).toBe('Himanshu Nakrani')
     expect(container.querySelector('#highlights h2').textContent).toBe('Aegis')
     expect(container.querySelector('#highlights a').href).toBe('https://github.com/himanshu-nakrani/aegis')
     expect(container.querySelector('#contact a[href^="mailto:"]')).not.toBeNull()
@@ -54,9 +54,9 @@ it('includes the visible work link text in the Home link names', async () => {
     const visibleText = link => link.textContent.replace('↗', '').trim()
     expect(workLinks.map(visibleText)).toEqual([
       'Résumé', 'Email', 'GitHub', 'LinkedIn', 'View Aegis on GitHub', 'All projects',
-      '01Alpha CopilotText-to-SQL · FastAPI · Azure OpenAI',
-      '02Agent ForgeAI Agents · Google ADK · LangChain',
-      '03Fund Prospectus RAGRAG · OpenAI · pgvector',
+      'Alpha CopilotText-to-SQL · FastAPI · Azure OpenAI',
+      'Agent ForgeAI Agents · Google ADK · LangChain',
+      'Fund Prospectus RAGRAG · OpenAI · pgvector',
       'Full experience', 'Research index',
       'FLLM 2025GoT4SQL-DA: A Graph-of-Thoughts Framework for Scalable Text-to-SQL Data Augmentation',
       'CSCI 2025GRAFT: Graph-of-Thoughts based Reasoning and Augmentation for Finetuning Text-to-SQL',
