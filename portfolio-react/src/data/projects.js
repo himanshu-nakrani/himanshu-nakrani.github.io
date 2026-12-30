@@ -1,7 +1,24 @@
 import { RESUME_URL } from '../lib/site'
 import { ALPHA_COPILOT, GITHUB_REPO_COUNT, LEETCODE_STATS } from './stats'
 
+export const aegis = {
+  icon: 'Bot',
+  title: 'Aegis',
+  desc: 'A visual workbench for building and testing AI agents.',
+  fullDesc: 'Build workflows on a canvas, run them against example inputs, and inspect where a guardrail changes the result.',
+  tags: ['AI Agents', 'Google ADK', 'FastAPI', 'Next.js'],
+  techStack: ['Google ADK', 'FastAPI', 'Next.js', 'React Flow', 'PostgreSQL'],
+  badge: null,
+  link: 'https://github.com/himanshu-nakrani/aegis',
+  features: [
+    'Connect agents, tools and guardrails on a canvas',
+    'Inspect individual steps in a run',
+    'Evaluate workflows against datasets',
+  ],
+}
+
 export const projects = [
+  aegis,
   {
     icon: 'Cloud',
     title: 'OpsPilot AWS',
