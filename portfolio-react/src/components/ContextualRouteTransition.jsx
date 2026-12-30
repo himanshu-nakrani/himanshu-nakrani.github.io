@@ -36,6 +36,11 @@ export default function ContextualRouteTransition() {
     )
     const top = target.getBoundingClientRect().top + window.scrollY - navbarHeight - 8
     window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? 'auto' : 'smooth' })
+    if (typeof target.focus !== 'function') return
+    if (!target.matches('[tabindex], a[href], area[href], button, input, select, textarea, iframe, summary, audio[controls], video[controls], [contenteditable]:not([contenteditable="false"])')) {
+      target.tabIndex = -1
+    }
+    target.focus({ preventScroll: true })
   }, [finishRestoration, hash, key, pathname, reduceMotion, scrollPosition, view.pathname])
 
   useEffect(() => {
