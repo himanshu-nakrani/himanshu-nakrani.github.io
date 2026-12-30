@@ -43,7 +43,8 @@ export default function FolioHome() {
         </div>
         <AegisExample />
       </section>
-      <footer>
+      <footer className="folio-home-footer">
+        <span className="folio-label">System Notes / Continue reading</span>
         <Link to="/projects?filter=all">All projects <span aria-hidden="true">↗</span></Link>
         <Link to="/research">Research <span aria-hidden="true">↗</span></Link>
       </footer>

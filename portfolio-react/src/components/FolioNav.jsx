@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import { navLinks } from '../lib/navLinks'
 
 export default function FolioNav({ isDark, setIsDark }) {
   const [open, setOpen] = useState(false)
   const menu = useRef(null)
   const trigger = useRef(null)
+  const { pathname } = useLocation()
+  const current = navLinks.find(({ to }) => pathname === to || pathname.startsWith(`${to}/`))
+  const moreIsCurrent = current && navLinks.indexOf(current) >= 4
 
   function closeMenu() {
     setOpen(false)
@@ -47,16 +50,17 @@ export default function FolioNav({ isDark, setIsDark }) {
             if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false)
           }}
         >
-          <button type="button" ref={trigger} aria-controls="mobile-nav-menu" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <button type="button" ref={trigger} className={moreIsCurrent ? 'is-current' : undefined} aria-controls="mobile-nav-menu" aria-expanded={open} onClick={() => setOpen(!open)}>
             <span className="desktop">More</span><span className="mobile">Menu</span>
             <span aria-hidden="true">{open ? '−' : '+'}</span>
           </button>
           {open && (
             <div className="folio-options" id="mobile-nav-menu">
+              <p className="folio-menu-label">{current ? `Index / ${current.label}` : 'Index'}</p>
               {navLinks.map(({ label, to }, i) => (
                 <NavLink key={to} to={to} className={i < 4 ? 'mobile' : undefined} onClick={closeMenu}>{label}</NavLink>
               ))}
-              <Link to="/#contact" onClick={closeMenu}>Contact</Link>
+              <Link to="/#contact" className="folio-menu-utility" onClick={closeMenu}>Contact</Link>
               <button type="button" onClick={() => {
                 closeMenu()
                 document.dispatchEvent(new Event('open-command-palette'))

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
-import { useLocation } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 import FolioNav from '../components/FolioNav'
 import '../styles/folio.css'
@@ -56,7 +56,18 @@ export default function MainLayout({ isDark, setIsDark }) {
             </Suspense>
           </main>
 
-          {location.pathname !== '/' && <BackToTop />}
+          {location.pathname !== '/' && (
+            <>
+              <footer className="folio-footer">
+                <span className="folio-label">System Notes / Himanshu Nakrani</span>
+                <div>
+                  <Link to="/">Home</Link>
+                  <Link to="/#contact">Contact</Link>
+                </div>
+              </footer>
+              <BackToTop />
+            </>
+          )}
         </div>
       </div>
     </>

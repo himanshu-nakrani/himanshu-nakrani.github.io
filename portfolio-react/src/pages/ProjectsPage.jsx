@@ -364,8 +364,8 @@ function ProjectsListing({ initialFilter }) {
           <p className="editorial-kicker">[ 02 ] · Work</p>
           <h2 className="editorial-section-title">Selected systems</h2>
 
-          <div className="editorial-card" style={{ padding: '1rem', marginBottom: '1.5rem' }}>
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <div className="project-filter-panel">
+            <div className="project-search-row">
               <label className="field-search">
                 <Search size={16} color="var(--color-text-muted)" aria-hidden="true" />
                 <span className="sr-only">Search projects</span>
@@ -403,18 +403,16 @@ function ProjectsListing({ initialFilter }) {
                   </button>
                 )}
               </label>
-              <span className="editorial-chip" role="status" aria-live="polite" style={{ overflowWrap: 'anywhere' }}>{setDescription}</span>
+              <span className="project-filter-status" role="status" aria-live="polite" style={{ overflowWrap: 'anywhere' }}>{setDescription}</span>
             </div>
 
-            <div style={{ display: 'grid', gap: '0.75rem', marginTop: '1rem' }}>
-              <div role="group" aria-label="Project technology filters" style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                <span className="ledger-subhead" style={{ margin: 0 }}>Tech</span>
-                {['All', ...FEATURED_TAGS].map((tag) => (
-                  <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setActiveTag(tag)} className={activeTag === tag ? 'btn btn--primary btn--chip' : 'btn btn--ghost btn--chip'}>
-                    {tag}
-                  </button>
-                ))}
-              </div>
+            <div className="project-tech-filters" role="group" aria-label="Project technology filters">
+              <span className="ledger-subhead">Tech</span>
+              {['All', ...FEATURED_TAGS].map((tag) => (
+                <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setActiveTag(tag)} className={activeTag === tag ? 'btn btn--primary btn--chip' : 'btn btn--ghost btn--chip'}>
+                  {tag}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -431,9 +429,9 @@ function ProjectsListing({ initialFilter }) {
           </div>
 
           {filteredProjects.length === 0 && (
-            <div style={{ padding: '3rem 1rem', textAlign: 'center', color: 'var(--color-text-muted)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.5rem' }}>
-              <p style={{ margin: 0, color: 'var(--color-text)', fontWeight: 'var(--font-weight-semibold)' }}>No projects match</p>
-              <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>Try adjusting your filters or search term.</p>
+            <div className="project-empty">
+              <h3>No projects match</h3>
+              <p>Try adjusting your filters or search term.</p>
               <button
                 type="button"
                 onMouseDown={(event) => event.preventDefault()}
@@ -446,7 +444,6 @@ function ProjectsListing({ initialFilter }) {
                   })
                 }}
                 className="btn btn--ghost"
-                style={{ marginTop: '0.5rem', padding: '0.4rem 0.8rem', fontSize: '0.85rem' }}
               >
                 Clear all filters
               </button>

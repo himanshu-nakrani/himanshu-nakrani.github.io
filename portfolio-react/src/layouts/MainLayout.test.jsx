@@ -57,7 +57,7 @@ it.each([
   }
 })
 
-it('keeps the current project route and restores menu focus on Escape', async () => {
+it('marks the current overflow route and restores menu focus on Escape', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   const focus = vi.spyOn(HTMLButtonElement.prototype, 'focus')
   const host = document.body.appendChild(document.createElement('div'))
@@ -65,22 +65,23 @@ it('keeps the current project route and restores menu focus on Escape', async ()
   const originalPath = window.location.href
 
   try {
-    window.history.replaceState(null, '', '/projects')
-    await prefetchRoute('/projects')
+    window.history.replaceState(null, '', '/skills')
+    await prefetchRoute('/skills')
     await act(async () => root.render(<App />))
 
     const menu = host.querySelector('.folio-menu > button')
-    expect(host.querySelector('.folio-nav [aria-current="page"]').textContent).toBe('Projects')
+    expect(menu.classList.contains('is-current')).toBe(true)
     await act(async () => menu.click())
     expect(menu.getAttribute('aria-expanded')).toBe('true')
+    expect(host.querySelector('.folio-options [aria-current="page"]').textContent).toBe('Skills')
     const search = host.querySelector('.folio-options button')
     search.focus()
     await act(async () => search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
     expect(menu.getAttribute('aria-expanded')).toBe('false')
     expect(document.activeElement).toBe(menu)
     expect(focus).toHaveBeenLastCalledWith({ preventScroll: true })
-    expect(window.location.pathname).toBe('/projects')
-    expect(host.querySelector('.folio-nav [aria-current="page"]').textContent).toBe('Projects')
+    expect(window.location.pathname).toBe('/skills')
+    expect(menu.classList.contains('is-current')).toBe(true)
   } finally {
     await act(async () => root.unmount())
     host.remove()
