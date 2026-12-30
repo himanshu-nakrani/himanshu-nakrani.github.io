@@ -4,7 +4,7 @@ import { Award, ExternalLink } from 'lucide-react'
 import PageHeader from '../components/PageHeader'
 import GitHubContributionHeatmap from '../components/GitHubContributionHeatmap'
 import { kagglePinned } from '../data/profiles'
-import { GITHUB_REPO_COUNT, LEETCODE_STATS } from '../data/stats'
+import { GITHUB_REPO_COUNT, LEETCODE_STATS, YEARS_OF_EXPERIENCE } from '../data/stats'
 import SEO from '../components/SEO'
 import CountValue from '../components/CountValue'
 import LiveContributionStream from '../components/LiveContributionStream'
@@ -74,7 +74,7 @@ const platformRows = [
     focus: ['Credentials', 'Contact'],
     stats: [
       { value: 'AI', label: 'Focus' },
-      { value: '3+', label: 'Years' },
+      { value: YEARS_OF_EXPERIENCE, label: 'Years' },
       { value: 'AWS', label: 'Certified' },
       { value: 'Open', label: 'Contact' },
     ],

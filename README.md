@@ -1,6 +1,6 @@
 # himanshu-nakrani.github.io
 
-Personal portfolio &mdash; AI/ML engineer focused on production LLM systems, RAG pipelines, and model fine-tuning.
+Personal portfolio &mdash; Senior AI Engineer focused on production LLM systems, RAG pipelines, and model fine-tuning.
 
 **Live:** [www.himanshunakrani.me](https://www.himanshunakrani.me)
 

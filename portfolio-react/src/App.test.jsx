@@ -106,7 +106,9 @@ it('clears the 404 title and noindex when leaving for the standalone one-pager',
       expect(container.querySelector('#op-main-content')).not.toBeNull()
       expect(robotsContent()).toBeUndefined()
     })
-    expect(document.title).toBe('Himanshu Nakrani - AI Software Developer')
+    expect(document.title).toBe('Himanshu Nakrani - Senior AI Engineer')
+    expect(container.querySelector('.hero__meta-right').textContent).toContain('Senior AI Engineer')
+    expect(container.querySelector('.hero__stats .stat__value').textContent).toBe('3.5+')
     expect(canonicalHref()).toBe('https://www.himanshunakrani.me/minimal')
   } finally {
     MotionGlobalConfig.skipAnimations = skipAnimations

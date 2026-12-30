@@ -378,7 +378,7 @@ export const technicalCaseStudies = [
     type: 'Enterprise Text-to-SQL + RAG',
     status: 'Production',
     organization: 'State Street Corporation',
-    role: 'AI Software Developer / Emerging Lead',
+    role: 'Senior AI Engineer / Emerging Lead',
     timeline: '2023–present',
     summary: 'Text-to-SQL assistant used across 10+ business units with 200+ total users over structured financial data.',
     metrics: [
@@ -431,7 +431,7 @@ export const technicalCaseStudies = [
     type: 'No-code AI Agent Builder',
     status: 'Production',
     organization: 'State Street Corporation',
-    role: 'AI Software Developer / Emerging Lead',
+    role: 'Senior AI Engineer / Emerging Lead',
     timeline: '2024–present',
     summary: 'No-code AI agent builder for designing, registering, deploying, tracing, and evaluating custom agents.',
     metrics: [

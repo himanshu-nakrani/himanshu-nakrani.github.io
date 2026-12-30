@@ -1,6 +1,6 @@
-# Himanshu Nakrani — AI Engineer Portfolio
+# Himanshu Nakrani — Senior AI Engineer Portfolio
 
-React + Vite portfolio site for Himanshu Nakrani, a Generative AI engineer at State Street.
+React + Vite portfolio site for Himanshu Nakrani, a Senior AI Engineer at State Street.
 
 ## Stack
 - **React 19** + **Vite 8** (in `portfolio-react/` subdirectory)

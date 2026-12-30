@@ -100,7 +100,8 @@ it('includes the visible work link text in the Home link names', async () => {
       '/experience', '/research', '/research#paper-1', '/research#paper-2',
     ])
     expect(container.querySelector('#home-experience-title + a').closest('section').textContent).toContain('Technocolabs Software Inc.')
-    expect([...container.querySelectorAll('.home-metric-strip strong')].map(node => node.textContent)).toEqual(['3+', '10+', '75%', '2'])
+    expect(container.querySelector('.mast-role').textContent).toBe('Senior AI Engineer at State Street')
+    expect([...container.querySelectorAll('.home-metric-strip strong')].map(node => node.textContent)).toEqual(['3.5+', '10+', '75%', '2'])
     expect([...container.querySelectorAll('.home-career-track li')].map(node => node.textContent)).toEqual([
       'Intern', 'Associate 2', 'Sr. Associate', 'Emerging Lead',
     ])

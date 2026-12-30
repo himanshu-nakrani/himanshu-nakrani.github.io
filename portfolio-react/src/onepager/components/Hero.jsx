@@ -54,8 +54,8 @@ export default function Hero() {
             Open to opportunities
           </span>
           <span className="hero__meta-right mono">
-            <span>AI Software Developer</span>
-            <span>State Street Corporation</span>
+            <span>{identity.role}</span>
+            <span>{identity.company}</span>
           </span>
         </motion.div>
 

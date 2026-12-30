@@ -5,12 +5,13 @@
  * directly from the data modules.
  */
 
-import { RESUME_URL } from '../lib/site'
+import { YEARS_OF_EXPERIENCE } from '../data/stats'
+import { CURRENT_ROLE, RESUME_URL } from '../lib/site'
 
 export const identity = {
   name: 'Himanshu Nakrani',
   firstName: 'Himanshu',
-  role: 'AI Software Developer',
+  role: CURRENT_ROLE,
   company: 'State Street Corporation',
   email: 'himanshunakrani0@gmail.com',
   bio: "I build production AI systems at State Street Corporation — enterprise LLM pipelines that transform complex financial data into actionable insights. From fine-tuning models to shipping scalable APIs.",
@@ -32,7 +33,7 @@ export const socials = [
 ]
 
 export const heroStats = [
-  { value: '3+', label: 'Years experience' },
+  { value: YEARS_OF_EXPERIENCE, label: 'Years experience' },
   { value: '200+', label: 'Users served' },
   { value: '75%', label: 'Latency reduction' },
   { value: '2', label: 'Publications' },
@@ -46,7 +47,7 @@ export const techMarquee = [
 export const journey = [
   {
     year: '2023 – Present',
-    title: 'AI Software Developer',
+    title: CURRENT_ROLE,
     subtitle: 'State Street Corporation',
     description: 'Building LLM systems for financial-data workflows: Text-to-SQL, RAG, agent tooling, and evaluation.',
   },
@@ -134,7 +135,7 @@ export const platforms = [
     href: 'https://www.linkedin.com/in/himanshu-nakrani/',
     stats: [
       { label: 'Focus', value: 'AI' },
-      { label: 'Years', value: '3+' },
+      { label: 'Years', value: YEARS_OF_EXPERIENCE },
     ],
     badge: 'Open to contact',
   },

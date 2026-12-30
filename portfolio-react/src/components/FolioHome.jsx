@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { experience } from '../data/experience'
 import { aegis, projects, technicalCaseStudies } from '../data/projects'
 import { publications } from '../data/research'
-import { ALPHA_COPILOT } from '../data/stats'
+import { ALPHA_COPILOT, YEARS_OF_EXPERIENCE } from '../data/stats'
 import { RESUME_URL } from '../lib/site'
 import { identity, socials } from '../onepager/content'
 import AegisExample from './AegisExample'
@@ -16,7 +16,7 @@ const alphaCopilotStudy = technicalCaseStudies.find(({ slug }) => slug === 'alph
 const sourcefulStudy = technicalCaseStudies.find(({ slug }) => slug === 'sourceful')
 const alphaCopilot = projects.find(({ title }) => title === 'Alpha Copilot')
 const homeMetrics = [
-  { value: '3+', label: 'Years of experience', note: 'Intern to Emerging Lead' },
+  { value: YEARS_OF_EXPERIENCE, label: 'Years of experience', note: 'Intern to Emerging Lead' },
   { value: ALPHA_COPILOT.businessUnits, label: 'Business units', note: `${ALPHA_COPILOT.totalUsers} Alpha Copilot users` },
   { value: alphaCopilot.metrics[0].value, label: 'Latency cut', note: 'Average Alpha Copilot response time' },
   { value: publications.length, label: 'Publications', note: 'Text-to-SQL research' },
