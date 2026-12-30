@@ -78,7 +78,11 @@ it('includes the visible work link text in the Home link names', async () => {
     })
 
     const workLinks = [...container.querySelectorAll('.folio-home a')]
-    const visibleText = link => link.textContent.replace('↗', '').trim()
+    const visibleText = link => {
+      const copy = link.cloneNode(true)
+      copy.querySelectorAll('[aria-hidden="true"]').forEach(element => element.remove())
+      return copy.textContent.trim()
+    }
     expect(workLinks.map(visibleText)).toEqual([
       'Résumé', 'Email', 'GitHub', 'LinkedIn', 'View Aegis on GitHub', 'All projects',
       'Alpha CopilotText-to-SQL · FastAPI · Azure OpenAI',

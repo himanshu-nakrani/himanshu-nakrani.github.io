@@ -1,0 +1,27 @@
+const previews = {
+  aegis: { labels: ['Input', 'Agent', 'Check'], path: 'M24 65H75V30H135V65H198V95H255M198 65V28H255', points: [[24,65],[135,30],[198,65],[255,28],[255,95]] },
+  'alpha-copilot': { labels: ['Query', 'Schema', 'SQL'], path: 'M24 61H92L124 25H182L214 61H272M92 61l32 35h58l32-35', points: [[24,61],[92,61],[153,25],[153,96],[272,61]] },
+  'agent-forge': { labels: ['Builder', 'Engine', 'Trace'], path: 'M30 25H106L150 60H210L258 25M30 95H106L150 60M210 60l48 35', points: [[30,25],[30,95],[150,60],[258,25],[258,95]] },
+  'fund-prospectus-rag': { labels: ['Documents', 'Search', 'Citations'], path: 'M26 25H72L125 60H182L225 25H270M26 95H72l53-35M182 60l43 35h45', points: [[26,25],[26,95],[154,60],[270,25],[270,95]] },
+}
+
+export default function ProjectPreview({ slug }) {
+  const preview = previews[slug]
+  if (!preview) return null
+
+  return (
+    <div className="project-preview" aria-hidden="true">
+      <svg viewBox="0 0 300 120" fill="none">
+        <path d="M0 60h300M150 0v120" stroke="currentColor" opacity=".22" strokeDasharray="2 5" />
+        <path className="project-preview__trace" d={preview.path} stroke="currentColor" strokeWidth="1.5" />
+        {preview.points.map(([x, y]) => (
+          <g key={`${x},${y}`}>
+            <circle cx={x} cy={y} r="9" stroke="currentColor" opacity=".4" />
+            <circle cx={x} cy={y} r="3" fill="currentColor" />
+          </g>
+        ))}
+      </svg>
+      <div className="project-preview__legend">{preview.labels.map(label => <span key={label}>{label}</span>)}</div>
+    </div>
+  )
+}

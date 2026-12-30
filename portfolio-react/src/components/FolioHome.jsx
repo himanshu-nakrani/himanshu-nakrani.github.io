@@ -5,6 +5,7 @@ import { publications } from '../data/research'
 import { RESUME_URL } from '../lib/site'
 import { identity, socials } from '../onepager/content'
 import AegisExample from './AegisExample'
+import ProjectPreview from './ProjectPreview'
 
 const email = `mailto:${identity.email}`
 const profileLinks = socials.filter(({ label }) => label === 'GitHub' || label === 'LinkedIn')
@@ -57,6 +58,10 @@ export default function FolioHome() {
             {profileLinks.map(({ label, href }) => <a key={label} href={href}>{label} <Arrow /></a>)}
           </div>
         </div>
+        <dl className="mast-index">
+          <div><dt>Selected systems</dt><dd>{technicalCaseStudies.length}</dd></div>
+          <div><dt>Publications</dt><dd>{publications.length}</dd></div>
+        </dl>
       </header>
       <section className="folio-work" id="highlights" aria-labelledby="featured-title">
         <div>
@@ -73,6 +78,7 @@ export default function FolioHome() {
           <li key={slug} className="home-index-entry">
             <Link className="home-index-row" to={`/projects/${slug}`}>
               <span className="home-row-main">
+                <ProjectPreview slug={slug} />
                 <span className="home-row-title">{title}</span>
                 <span className="home-row-tags">{stack.slice(0, 3).join(' · ')}</span>
               </span>

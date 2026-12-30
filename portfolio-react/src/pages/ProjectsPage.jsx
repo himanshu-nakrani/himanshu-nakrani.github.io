@@ -3,10 +3,11 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-mot
 import { Link, useLocation } from 'react-router-dom'
 import { ArrowRight, ExternalLink, Lock, Search, X } from 'lucide-react'
 import DataIcon from '../components/DataIcon'
+import ProjectPreview from '../components/ProjectPreview'
 import SEO from '../components/SEO'
 import Tag from '../components/Tag'
 import CountValue from '../components/CountValue'
-import { projects, technicalCaseStudies } from '../data/projects'
+import { aegis, projects, technicalCaseStudies } from '../data/projects'
 import { getProjectAnchor } from '../lib/projectLinks'
 
 const FEATURED_TAGS = ['Text-to-SQL', 'RAG', 'LLM', 'FastAPI', 'AI Agents']
@@ -98,6 +99,7 @@ function ProjectCard({ item, index, onDetails, featured = false }) {
         </span>
       </div>
 
+      <ProjectPreview slug={item.title === aegis.title ? 'aegis' : slug} />
       <p className="project-card__desc">{item.desc}</p>
       <div className="project-card__metrics">
         <MetricStrip metrics={item.metrics} compact limit={featured ? 3 : 2} />

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Search } from 'lucide-react'
 import { navLinks } from '../lib/navLinks'
 
 export default function FolioNav({ isDark, setIsDark }) {
@@ -13,6 +14,10 @@ export default function FolioNav({ isDark, setIsDark }) {
   function closeMenu() {
     setOpen(false)
     trigger.current.focus({ preventScroll: true })
+  }
+
+  function openSearch() {
+    document.dispatchEvent(new Event('open-command-palette'))
   }
 
   useEffect(() => {
@@ -43,6 +48,9 @@ export default function FolioNav({ isDark, setIsDark }) {
       </NavLink>
       <div className="folio-links">
         {navLinks.slice(0, 4).map(({ label, to }) => <NavLink key={to} to={to}>{label}</NavLink>)}
+        <button type="button" className="folio-search desktop" aria-label="Search portfolio" aria-keyshortcuts="Control+K Meta+K" onClick={openSearch}>
+          <Search size={15} aria-hidden="true" /><kbd aria-hidden="true">Ctrl K</kbd>
+        </button>
         <div
           className="folio-menu"
           ref={menu}
@@ -63,7 +71,7 @@ export default function FolioNav({ isDark, setIsDark }) {
               <Link to="/#contact" className="folio-menu-utility" onClick={closeMenu}>Contact</Link>
               <button type="button" onClick={() => {
                 closeMenu()
-                document.dispatchEvent(new Event('open-command-palette'))
+                openSearch()
               }}>Search</button>
               <button type="button" onClick={() => setIsDark(!isDark)}>{isDark ? 'Light' : 'Dark'} theme</button>
             </div>
