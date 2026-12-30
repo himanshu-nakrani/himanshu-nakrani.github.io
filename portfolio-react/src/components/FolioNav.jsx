@@ -1,0 +1,67 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { navLinks } from '../lib/navLinks'
+
+export default function FolioNav({ isDark, setIsDark, setDesignMode }) {
+  const [open, setOpen] = useState(false)
+  const menu = useRef(null)
+  const trigger = useRef(null)
+
+  useEffect(() => {
+    if (!open) return
+    function dismiss(event) {
+      if (!menu.current?.contains(event.target)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', dismiss)
+    return () => document.removeEventListener('pointerdown', dismiss)
+  }, [open])
+
+  function closeMenu() {
+    setOpen(false)
+    trigger.current.focus()
+  }
+
+  return (
+    <nav aria-label="Main" className="folio-nav">
+      <Link to="/" className="folio-label" aria-label="System Notes home">
+        <svg width="32" height="26" viewBox="0 0 32 26" aria-hidden="true">
+          {[0, 4, 8, 12].map(y => (
+            <path key={y} d={`M0 ${y + 13} C14 ${y + 13} 18 ${y + 1} 32 ${y + 1}`} stroke="currentColor" strokeWidth="2" fill="none" />
+          ))}
+        </svg>
+        System Notes
+      </Link>
+      <div className="folio-links">
+        {navLinks.slice(0, 4).map(({ label, to }) => <Link key={to} to={to}>{label}</Link>)}
+        <div
+          className="folio-menu"
+          ref={menu}
+          onBlur={event => {
+            if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false)
+          }}
+          onKeyDown={event => {
+            if (event.key === 'Escape' && open) closeMenu()
+          }}
+        >
+          <button type="button" ref={trigger} aria-expanded={open} onClick={() => setOpen(!open)}>
+            <span className="desktop">More</span><span className="mobile">Menu</span>
+            <span aria-hidden="true">{open ? '−' : '+'}</span>
+          </button>
+          {open && (
+            <div className="folio-options">
+              {navLinks.map(({ label, to }, i) => (
+                <Link key={to} to={to} className={i < 4 ? 'mobile' : undefined}>{label}</Link>
+              ))}
+              <button type="button" onClick={() => {
+                closeMenu()
+                document.dispatchEvent(new Event('open-command-palette'))
+              }}>Search</button>
+              <button type="button" onClick={() => setIsDark(!isDark)}>{isDark ? 'Light' : 'Dark'} theme</button>
+              <button type="button" onClick={() => setDesignMode('classic')}>Classic design</button>
+            </div>
+          )}
+        </div>
+      </div>
+    </nav>
+  )
+}

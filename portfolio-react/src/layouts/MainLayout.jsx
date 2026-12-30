@@ -2,6 +2,8 @@ import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 
 import AmbientAtmosphere from '../components/AmbientAtmosphere'
+import FolioNav from '../components/FolioNav'
+import '../styles/folio.css'
 import Navbar from '../components/Navbar'
 import SkipLink from '../components/SkipLink'
 import BackToTop from '../components/BackToTop'
@@ -19,6 +21,8 @@ const CommandPalette = lazy(() => import('../components/CommandPalette'))
 
 export default function MainLayout({ isDark, setIsDark, designMode, setDesignMode }) {
   const location = useLocation()
+  const folio = designMode === 'instrument' && location.pathname === '/'
+  const Navigation = folio ? FolioNav : Navbar
   const [commandPaletteLoaded, setCommandPaletteLoaded] = useState(false)
   const toggleTheme = useCallback(() => setIsDark(!isDark), [isDark, setIsDark])
 
@@ -44,18 +48,22 @@ export default function MainLayout({ isDark, setIsDark, designMode, setDesignMod
   return (
     <>
       <SkipLink targetId="main-content" />
-      <div className="app-shell">
-        <AmbientAtmosphere enableAnimation />
-        <CursorHalo />
-        <ScrollProgressRail />
+      <div className={folio ? 'app-shell folio' : 'app-shell'}>
+        {!folio && (
+          <>
+            <AmbientAtmosphere enableAnimation />
+            <CursorHalo />
+            <ScrollProgressRail />
+            <CmdKHint />
+          </>
+        )}
         {commandPaletteLoaded && (
           <Suspense fallback={null}>
             <CommandPalette toggleTheme={toggleTheme} initiallyOpen />
           </Suspense>
         )}
-        <CmdKHint />
         <div className="app-shell-content">
-          <Navbar
+          <Navigation
             isDark={isDark}
             setIsDark={setIsDark}
             designMode={designMode}
@@ -70,7 +78,7 @@ export default function MainLayout({ isDark, setIsDark, designMode, setDesignMod
             </Suspense>
           </main>
 
-          <BackToTop />
+          {!folio && <BackToTop />}
         </div>
       </div>
     </>
