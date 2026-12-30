@@ -11,7 +11,7 @@ import { aegis, projects, technicalCaseStudies } from '../data/projects'
 import { getProjectAnchor } from '../lib/projectLinks'
 
 const FEATURED_TAGS = ['Text-to-SQL', 'RAG', 'LLM', 'FastAPI', 'AI Agents']
-const caseStudySlugsByTitle = new Map(technicalCaseStudies.map(({ title, slug }) => [title, slug]))
+const caseStudiesByTitle = new Map(technicalCaseStudies.map(study => [study.title, study]))
 
 const statusIndex = [
   { id: 'All', name: 'All work', value: String(projects.length), meta: 'In the index' },
@@ -23,15 +23,19 @@ const statusIndex = [
 
 // ⚡ Bolt Optimization: Pre-compute static lowercased strings outside of render cycle
 // to prevent O(n) object allocations and redundant transformations inside the filter loop.
-const PROJECTS_WITH_SEARCH = projects.map(p => ({
-  ...p,
-  anchor: getProjectAnchor(p.title),
-  caseStudySlug: caseStudySlugsByTitle.get(p.title),
-  _searchKey: `${p.title} ${p.desc}`.toLowerCase(),
-  // ⚡ Bolt Optimization: Pre-compute Set for tags to allow O(1) lookup in filter loop
-  // instead of using Array.includes() which would cause O(N x M) time complexity
-  _tagsSet: new Set(p.tags || []),
-}))
+const PROJECTS_WITH_SEARCH = projects.map(p => {
+  const study = caseStudiesByTitle.get(p.title)
+  return {
+    ...p,
+    anchor: getProjectAnchor(p.title),
+    caseStudySlug: study?.slug,
+    metrics: p.metrics ?? study?.metrics?.filter(({ label }) => label !== 'Status'),
+    _searchKey: `${p.title} ${p.desc}`.toLowerCase(),
+    // ⚡ Bolt Optimization: Pre-compute Set for tags to allow O(1) lookup in filter loop
+    // instead of using Array.includes() which would cause O(N x M) time complexity
+    _tagsSet: new Set(p.tags || []),
+  }
+})
 
 function motionProps(reduceMotion, inView, delay = 0) {
   if (reduceMotion) return { initial: false, animate: { opacity: 1, y: 0 } }

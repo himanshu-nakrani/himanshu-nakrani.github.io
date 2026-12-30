@@ -46,7 +46,7 @@ export const projects = [
     badge: 'Production',
     link: null,
     metrics: [
-      { type: 'performance', value: '75%', label: 'Response Time Reduction' },
+      { type: 'performance', value: '75%', label: 'Latency reduction' },
       { type: 'users', value: ALPHA_COPILOT.totalUsers, label: 'Total Users' },
       { type: 'efficiency', value: '6-8s', label: 'Avg Query Time' },
     ],

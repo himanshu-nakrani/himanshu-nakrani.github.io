@@ -56,6 +56,16 @@ describe('project navigation', () => {
     expect(projects).toContain('Showing 4 production systems')
     expect(projects).not.toContain('>Sourceful</h2>')
   })
+
+  it('uses case-study metrics when the project record has none', () => {
+    const host = document.createElement('div')
+    host.innerHTML = render(<ProjectsPage />, '/projects')
+
+    const metrics = host.querySelector('#project-agent-forge .project-card__metrics')
+    expect(metrics.textContent).toContain('Trace Monitoring')
+    expect(metrics.textContent).toContain('Deploy Cycle')
+    expect(metrics.textContent).not.toContain('Production')
+  })
 })
 
 it('lets the status wrap a pasted unbroken query without shortening it', async () => {
