@@ -61,6 +61,62 @@ it.each([
   }
 })
 
+it.each([false, true])('releases hash focus on Back and only restores scroll on Forward (focus moved: %s)', async (moveFocus) => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  let scrollY = 160
+  vi.spyOn(window, 'scrollY', 'get').mockImplementation(() => scrollY)
+  vi.spyOn(window, 'scrollTo').mockImplementation(({ top }) => { scrollY = top })
+  const container = document.body.appendChild(document.createElement('div'))
+  const root = createRoot(container)
+
+  try {
+    await act(async () => root.render(
+      <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+        <HistoryControls />
+        <SmoothRoutes>
+          <Route element={<ContextualRouteTransition />}>
+            <Route path="/" element={
+              <>
+                <Link id="contact-link" to="/#contact">Contact</Link>
+                <footer id="contact"><a href="mailto:owner@example.com">Email</a></footer>
+              </>
+            } />
+          </Route>
+        </SmoothRoutes>
+      </MemoryRouter>,
+    ))
+    const link = container.querySelector('#contact-link')
+    const target = container.querySelector('#contact')
+    const email = target.querySelector('a')
+    const [back, forward] = container.querySelectorAll('button')
+    vi.spyOn(target, 'getBoundingClientRect').mockImplementation(() => new DOMRect(0, 600 - scrollY))
+    scrollY = 160
+    link.focus()
+    await act(async () => link.click())
+    expect(target.getAttribute('tabindex')).toBe('-1')
+    expect(document.activeElement).toBe(target)
+    const hashScrollY = scrollY
+    expect(hashScrollY).toBeGreaterThan(160)
+
+    if (moveFocus) email.focus()
+    const expectedFocus = moveFocus ? email : link
+    await act(async () => back.click())
+    expect(document.activeElement).toBe(expectedFocus)
+    expect(target.hasAttribute('tabindex')).toBe(false)
+    expect(scrollY).toBe(160)
+
+    await act(async () => forward.click())
+    expect(document.activeElement).toBe(expectedFocus)
+    expect(target.hasAttribute('tabindex')).toBe(false)
+    expect(scrollY).toBe(hashScrollY)
+  } finally {
+    await act(async () => root.unmount())
+    container.remove()
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  }
+})
+
 it('restores the scroll position of each history entry on Back and Forward', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   let scrollY = 0
